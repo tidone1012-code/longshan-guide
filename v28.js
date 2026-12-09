@@ -1,0 +1,134 @@
+/* v28 (bản thử nghiệm 2) — 金錢／愛情／學業 cùng một khung 8 trạm:
+   1 三川殿 → 2 圓通寶殿 → 3 天公爐 → 4 主神 → 5 求籤 → 6 解籤 → 7 請平安符 → 8 觀音爐過爐 → 虎門
+   + video hướng dẫn sau khi chọn lộ trình, + chữ phủ lên video theo ngôn ngữ và lộ trình. */
+(function () {
+  const L = window.LS, R = L.routes;
+
+  /* ---------- routes: 4 stamped stops + the shared 4-step ending ---------- */
+  R.money.stops = ['sanchuan', 'guanyin', 'tiangong', 'mazu']; R.money.focus = 'mazu'; R.money.qian = 'guandi';
+  R.love.stops = ['sanchuan', 'guanyin', 'tiangong', 'yuelao']; R.love.focus = 'yuelao'; R.love.qian = 'guanyin';
+  R.study.stops = ['sanchuan', 'guanyin', 'tiangong', 'wenchang']; R.study.focus = 'wenchang'; R.study.qian = 'guanyin';
+  L.tail = ['qian', 'jieqian', 'amulet', 'guolu'];
+
+  R.money.desc = { zh: '求財運、事業與生意順利；第 4 站在天上聖母殿向福德正神求財，第 5 站到關聖帝君殿抽關帝籤', en: 'For money, career and business — stop 4 is the Earth God (Fude Zhengshen) in the Mazu Hall, stop 5 draws a Guan Gong fortune', ja: '金運・仕事・商売繁盛。第4か所は天上聖母殿の福徳正神、第5か所で関帝籤を引きます', ko: '재물·직장·사업운 — 4번째는 천상성모전의 복덕정신, 5번째는 관성제군전에서 관제첨', vi: 'Cầu tài lộc, sự nghiệp, buôn bán — trạm 4 cầu Phúc Đức Chính Thần trong điện Thiên Thượng Thánh Mẫu, trạm 5 rút xăm Quan Thánh', th: 'ขอโชคลาภ การงาน และการค้า — จุดที่ 4 ขอพรเทพฝูเต๋อในวิหารมาจู่ จุดที่ 5 เสี่ยงเซียมซีกวนอู' };
+  R.love.desc = { zh: '求良緣、感情順利；第 4 站到月老廳擲筊求紅線，最後與平安符一起到觀音爐過爐', en: 'For a good match — stop 4 is Yue Lao for a red thread; at the end it is passed over the Guanyin burner with your amulet', ja: '良縁・恋愛成就。第4か所の月老庁で赤い糸を授かり、最後にお守りと一緒に観音炉へ', ko: '좋은 인연 — 4번째 월로청에서 붉은 실을 받고, 마지막에 부적과 함께 관음로에 과로', vi: 'Cầu duyên — trạm 4 xin chỉ đỏ ở Nguyệt Lão, cuối đường hơ chỉ đỏ cùng bùa qua lư Quan Âm', th: 'ขอคู่ — จุดที่ 4 ขอด้ายแดงที่เยวี่ยเหลา ตอนท้ายนำไปผ่านกระถางกวนอิมพร้อมเครื่องราง' };
+  R.study.desc = { zh: '考試、升學、學語言；第 2 站向文殊菩薩求智慧，第 4 站到後殿東側文昌帝君殿', en: 'Exams and study — ask Manjushri for wisdom at stop 2, then Wenchang in the Rear Hall at stop 4', ja: '試験・進学・語学。第2か所で文殊菩薩に知恵を、第4か所は後殿東側の文昌帝君殿', ko: '시험·진학·어학 — 2번째에서 문수보살께 지혜를, 4번째는 후전 동쪽 문창제군전', vi: 'Thi cử, học hành — trạm 2 cầu trí tuệ ở Văn Thù Bồ Tát, trạm 4 là điện Văn Xương Đế Quân', th: 'การสอบและการเรียน — จุดที่ 2 ขอปัญญาจากพระมัญชุศรี จุดที่ 4 วิหารเหวินชาง' };
+  R.all.desc = { zh: '依官網順序全巡各殿，平安、健康、事業、姻緣、學業一次祈求', en: 'Every hall in the official order — peace, health, career, love and study in one visit', ja: '公式の順番で全殿を巡り、平安・健康・仕事・良縁・学業をまとめて祈願', ko: '공식 순서대로 모든 전을 — 평안·건강·일·인연·학업을 한 번에', vi: 'Lễ đủ các điện theo thứ tự của chùa — cầu bình an, sức khỏe, sự nghiệp, tình duyên, học hành một lần', th: 'ไหว้ครบทุกวิหารตามลำดับของวัด — ขอพรทุกด้านในครั้งเดียว' };
+
+  L.routeNotes.money = {
+    mazu: { zh: '天上聖母殿內也供奉福德正神（土地公）。這是金錢路線的重點：向福德正神說明姓名、住址與求財的心願。', en: 'The Mazu Hall also enshrines the Earth God (Fude Zhengshen) — the heart of the wealth route. Tell him your name, address and your wish for prosperity.', ja: '天上聖母殿には福徳正神（土地公）も祀られています。金運ルートの要です。名前・住所と金運の願いを伝えましょう。', ko: '천상성모전에는 복덕정신(토지공)도 모셔져 있어요. 재물 코스의 핵심이니 이름·주소와 재물 소원을 아뢰세요.', vi: 'Điện Thiên Thượng Thánh Mẫu còn thờ Phúc Đức Chính Thần (Thổ Địa) — trọng tâm của lộ trình tài lộc. Hãy thưa tên, địa chỉ và mong ước tài lộc.', th: 'วิหารมาจู่ยังประดิษฐานเทพฝูเต๋อ (เจ้าที่) ซึ่งเป็นหัวใจของเส้นทางการเงิน บอกชื่อ ที่อยู่ และคำขอเรื่องโชคลาภ' }
+  };
+  L.routeNotes.love = {
+    yuelao: { zh: '向月老說明姓名、生日、住址與心願；連續三個聖筊就能取紅線。紅線先收好，第 8 站會和平安符一起到觀音爐過爐。', en: 'Tell Yue Lao your name, birthday, address and wish. Three holy blocks in a row and you may take a red thread — keep it safe; at stop 8 you pass it over the Guanyin burner with your amulet.', ja: '月老に名前・誕生日・住所・願いを伝え、聖筊が三回続けば赤い糸を授かれます。糸は大切にしまい、第8か所でお守りと一緒に観音炉へ。', ko: '월하노인께 이름·생일·주소·소원을 아뢰고 성교가 세 번 연속 나오면 붉은 실을 받아요. 잘 보관했다가 8번째에서 부적과 함께 관음로에 과로해요.', vi: 'Thưa với Nguyệt Lão tên, ngày sinh, địa chỉ và mong ước; ba keo thánh liên tiếp là được lấy chỉ đỏ. Cất chỉ đỏ kỹ — đến trạm 8 sẽ hơ qua lư Quan Âm cùng bùa bình an.', th: 'บอกเยวี่ยเหลาชื่อ วันเกิด ที่อยู่ และคำขอ ได้เซิ่งเจียวสามครั้งติดกันจึงรับด้ายแดง เก็บไว้ก่อน แล้วนำไปผ่านกระถางกวนอิมพร้อมเครื่องรางที่จุดที่ 8' }
+  };
+
+  /* ---------- the four shared ending steps ---------- */
+  L.tailInfo = {
+    qian: { seal: '籤' },
+    jieqian: { seal: '解', place: 'jieqian',
+      name: { zh: '解籤', en: 'Read your fortune', ja: '解籤', ko: '해첨', vi: 'Giải xăm', th: 'อ่านคำทำนาย' },
+      hall: { zh: '東廂・解籤處（10:00–19:00）', en: 'East wing · fortune reading desk (10:00–19:00)', ja: '東廂・解籤処（10:00–19:00）', ko: '동상 · 해첨처(10:00–19:00)', vi: 'Đông sương · nơi giải xăm (10:00–19:00)', th: 'ปีกตะวันออก · จุดแปลเซียมซี (10:00–19:00)' } },
+    amulet: { seal: '符', place: 'shop',
+      name: { zh: '請平安符', en: 'Get an amulet', ja: 'お守りを受ける', ko: '부적 받기', vi: 'Thỉnh bùa bình an', th: 'รับเครื่องราง' },
+      hall: { zh: '虎門旁・觀光服務處', en: 'By the Tiger Gate · visitor service counter', ja: '虎門そば・観光サービス処', ko: '호문 옆 · 관광 서비스처', vi: 'Cạnh Hổ Môn · quầy dịch vụ du khách', th: 'ข้างประตูเสือ · จุดบริการนักท่องเที่ยว' } },
+    guolu: { seal: '爐', place: 'censer',
+      name: { zh: '觀音爐過爐', en: 'Pass it over the Guanyin burner', ja: '観音炉にかざす', ko: '관음로 과로', vi: 'Hơ bùa qua lư Quan Âm', th: 'ผ่านกระถางธูปกวนอิม' },
+      hall: { zh: '中庭・圓通寶殿前', en: 'Courtyard · in front of the Main Hall', ja: '中庭・圓通宝殿の前', ko: '중정 · 원통보전 앞', vi: 'Sân giữa · trước Chính điện', th: 'ลานกลาง · หน้าวิหารหลัก' } }
+  };
+  L.tailInfo.qian.name = { zh: '求籤', en: 'Draw a fortune', ja: 'おみくじ', ko: '첨 뽑기', vi: 'Rút xăm', th: 'เสี่ยงเซียมซี' };
+
+  /* ---------- UI strings ---------- */
+  const add = {
+    later: { zh: '之後', en: 'later', ja: 'このあと', ko: '이후', vi: 'sau đó', th: 'ต่อไป' },
+    stageDone: { zh: '前 {n} 站參拜完成！', en: 'The first {n} stops are done!', ja: '最初の{n}か所が完了！', ko: '첫 {n}곳 참배 완료!', vi: 'Đã xong {n} trạm đầu!', th: 'ไหว้ครบ {n} จุดแรกแล้ว!' },
+    masAsk: { zh: '前 {n} 站都蓋好章了！第 {k} 站：到{p}求籤，我教你擲筊～', en: 'The first {n} stops are stamped! Stop {k}: draw a fortune at {p} — I’ll show you how to throw the blocks.', ja: '最初の{n}か所はスタンプ完了！第{k}か所：{p}でおみくじ。ポエの投げ方を教えるね。', ko: '첫 {n}곳 도장 완료! {k}번째: {p}에서 첨을 뽑아요. 교배 던지는 법을 알려 줄게요.', vi: 'Đã đóng dấu {n} trạm đầu! Trạm {k}: đến {p} rút xăm — mình chỉ bạn cách gieo keo nhé.', th: 'ประทับตราครบ {n} จุดแรกแล้ว! จุดที่ {k}: เสี่ยงเซียมซีที่ {p} เดี๋ยวสอนโยนไม้ปวย' },
+    noQian: { zh: '不求籤，直接請平安符', en: 'Skip the fortune — go to amulets', ja: 'おみくじはやめてお守りへ', ko: '첨은 건너뛰고 부적으로', vi: 'Bỏ qua xin xăm — đến thỉnh bùa', th: 'ข้ามเซียมซี ไปรับเครื่องราง' },
+    toGuolu: { zh: '第 {n} 站：觀音爐過爐', en: 'Stop {n}: the Guanyin burner', ja: '第{n}か所：観音炉へ', ko: '{n}번째: 관음로 과로', vi: 'Trạm {n}: hơ bùa qua lư Quan Âm', th: 'จุดที่ {n}: กระถางกวนอิม' },
+    guoluTitle: { zh: '觀音爐過爐', en: 'Pass it over the Guanyin burner', ja: '観音炉にかざす', ko: '관음로 과로', vi: 'Hơ bùa qua lư Quan Âm', th: 'ผ่านกระถางธูปกวนอิม' },
+    masGuolu: { zh: '請到的平安符要先「過爐」才算開光喔！拿到觀音爐上方，順時針繞三圈～', en: 'An amulet needs to be passed over the burner to come alive! Hold it above the Guanyin burner and circle it clockwise three times.', ja: 'お守りは炉にかざして初めて力が宿るよ！観音炉の上で時計回りに三回まわしてね。', ko: '부적은 과로를 해야 효력이 생겨요! 관음로 위에서 시계 방향으로 세 바퀴 돌려요.', vi: 'Bùa phải “hơ qua lư” mới linh nhé! Cầm bùa phía trên lư Quan Âm, quơ thuận chiều kim đồng hồ ba vòng.', th: 'เครื่องรางต้องผ่านกระถางธูปก่อนถึงจะศักดิ์สิทธิ์! ถือไว้เหนือกระถางกวนอิม แล้ววนตามเข็มนาฬิกาสามรอบ' },
+    masGuoluLove: { zh: '紅線和平安符一起拿到觀音爐上方，順時針繞三圈，好姻緣就帶著走囉～', en: 'Hold the red thread and your amulet together above the Guanyin burner and circle them clockwise three times.', ja: '赤い糸とお守りを一緒に観音炉の上で、時計回りに三回まわしてね。', ko: '붉은 실과 부적을 함께 관음로 위에서 시계 방향으로 세 바퀴 돌려요.', vi: 'Cầm chỉ đỏ cùng bùa phía trên lư Quan Âm, quơ thuận chiều kim đồng hồ ba vòng nhé.', th: 'ถือด้ายแดงกับเครื่องรางไว้เหนือกระถางกวนอิม แล้ววนตามเข็มนาฬิกาสามรอบ' },
+    guoluSteps: { zh: ['先在心裡向觀世音菩薩稟告：這是今天請的平安符', '平舉在觀音爐上方，讓香煙經過', '順時針方向繞爐三圈，默念心願', '過爐後隨身攜帶，例如放進包包或皮夾'], en: ['Silently tell Guanyin this is the amulet you received today', 'Hold it level above the Guanyin burner, in the smoke', 'Circle it clockwise three times while making your wish', 'Keep it with you afterwards — in your bag or wallet'], ja: ['観世音菩薩に、今日受けたお守りだと心の中で伝える', '観音炉の上に水平に持ち、煙にくぐらせる', '時計回りに三回まわしながら願う', 'その後は鞄や財布に入れて持ち歩く'], ko: ['관세음보살께 오늘 받은 부적이라고 마음속으로 아뢰요', '관음로 위에 평평하게 들어 향 연기를 쐬어요', '시계 방향으로 세 바퀴 돌리며 소원을 빌어요', '그다음 가방이나 지갑에 넣어 몸에 지녀요'], vi: ['Thầm thưa với Quan Âm: đây là lá bùa con thỉnh hôm nay', 'Cầm ngang phía trên lư Quan Âm, cho khói hương đi qua', 'Quơ thuận chiều kim đồng hồ ba vòng, thầm nguyện', 'Sau đó mang theo bên mình, ví dụ trong túi hoặc ví'], th: ['บอกเจ้าแม่กวนอิมในใจว่านี่คือเครื่องรางที่รับวันนี้', 'ถือในแนวราบเหนือกระถางกวนอิมให้ควันผ่าน', 'วนตามเข็มนาฬิกาสามรอบพร้อมอธิษฐาน', 'จากนั้นพกติดตัวไว้ในกระเป๋าหรือกระเป๋าสตางค์'] },
+    guoluTap: { zh: '點香爐，繞一圈', en: 'Tap the burner to circle once', ja: '炉をタップして一周', ko: '향로를 눌러 한 바퀴', vi: 'Chạm lư hương để quơ một vòng', th: 'แตะกระถางเพื่อวนหนึ่งรอบ' },
+    guoluN: { zh: '已繞 {n} / 3 圈', en: 'Circled {n} / 3', ja: '{n} / 3 周', ko: '{n} / 3바퀴', vi: 'Đã quơ {n} / 3 vòng', th: 'วนแล้ว {n} / 3 รอบ' },
+    guoluDone: { zh: '過爐完成！請由左側的虎門離開，把好運帶回家。', en: 'Done! Leave by the Tiger Gate on the left and take the good luck home.', ja: '完了！左側の虎門から出て、福を持ち帰りましょう。', ko: '과로 완료! 왼쪽 호문으로 나가 복을 가지고 가요.', vi: 'Xong rồi! Hãy ra bằng Hổ Môn bên trái và mang may mắn về nhà.', th: 'เรียบร้อย! ออกทางประตูเสือด้านซ้าย แล้วพาโชคดีกลับบ้าน' },
+    fingerBlocks: { zh: '筊杯已合起，手指往上滑就擲出', en: 'The blocks are held together — swipe up to throw', ja: '筊は合わさっています。上にスワイプして投げる', ko: '교배가 모아져 있어요. 위로 밀어 던져요', vi: 'Hai keo đã chụm lại — vuốt lên để gieo', th: 'ไม้ปวยประกบกันแล้ว ปัดขึ้นเพื่อโยน' },
+    mouseBlocks: { zh: '按住筊杯往上拖，放開就擲出', en: 'Drag the blocks upward and let go to throw', ja: '筊を上へドラッグして離すと投げる', ko: '교배를 위로 끌었다 놓으면 던져요', vi: 'Kéo keo lên rồi thả để gieo', th: 'ลากไม้ปวยขึ้นแล้วปล่อยเพื่อโยน' },
+    /* video */
+    vSkip: { zh: '跳過', en: 'Skip', ja: 'スキップ', ko: '건너뛰기', vi: 'Bỏ qua', th: 'ข้าม' },
+    vReplay: { zh: '再看一次', en: 'Watch again', ja: 'もう一度', ko: '다시 보기', vi: 'Xem lại', th: 'ดูอีกครั้ง' },
+    vGo: { zh: '開始我的路線', en: 'Start my route', ja: 'ルートを始める', ko: '내 코스 시작', vi: 'Bắt đầu lộ trình', th: 'เริ่มเส้นทาง' },
+    vWatch: { zh: '看參拜教學影片', en: 'Watch the how-to-pray video', ja: '参拝ガイド動画を見る', ko: '참배 안내 영상 보기', vi: 'Xem video hướng dẫn bái lễ', th: 'ดูวิดีโอวิธีไหว้' },
+    vPlay: { zh: '播放', en: 'Play', ja: '再生', ko: '재생', vi: 'Phát', th: 'เล่น' },
+    vPause: { zh: '暫停', en: 'Pause', ja: '一時停止', ko: '일시정지', vi: 'Tạm dừng', th: 'หยุด' }
+  };
+  for (const k in add) for (const l in add[k]) { L.t[l] = L.t[l] || {}; L.t[l][k] = add[k][l]; }
+
+  /* ---------- how-to-pray video: localized text laid over the English captions ---------- */
+  const T6 = (zh, en, ja, ko, vi, th) => ({ zh, en, ja, ko, vi, th });
+  L.howto = {
+    src: 'v/howto.mp4', poster: 'v/poster.jpg', music: 'v/howto_music.mp3', target: 60,
+    title: T6('參拜教學', 'How to Pray', '参拝ガイド', '참배 안내', 'Cách bái lễ', 'วิธีไหว้'),
+    steps: T6('5 個步驟', '5 steps', '5ステップ', '5단계', '5 bước', '5 ขั้นตอน'),
+    thanks: T6('感謝參拜！', 'Thank you!', 'ありがとう！', '감사합니다!', 'Cảm ơn bạn!', 'ขอบคุณ!'),
+    temple: T6('艋舺龍山寺', 'Lungshan Temple', '艋舺龍山寺', '룽산사', 'Chùa Long Sơn', 'วัดหลงซาน'),
+    pill: T6('第 {n} 步', 'STEP {n}', 'ステップ {n}', '{n}단계', 'BƯỚC {n}', 'ขั้นที่ {n}'),
+    route: T6('{r}路線', '{r} route', '{r}ルート', '{r} 코스', 'Lộ trình {r}', 'เส้นทาง{r}'),
+    stepTitles: [
+      T6('由龍門進入', 'Dragon Gate', '龍門から入る', '용문으로 입장', 'Vào Long Môn', 'ประตูมังกร'),
+      T6('怎麼拜', 'How to Pray', '拝み方', '참배 방법', 'Cách khấn vái', 'วิธีไหว้'),
+      T6('參拜順序', 'Order of Worship', '参拝の順番', '참배 순서', 'Thứ tự bái lễ', 'ลำดับการไหว้'),
+      T6('過爐', 'Guolu', '炉にかざす', '과로', 'Hơ qua lư', 'ผ่านกระถางธูป'),
+      T6('由虎門離開', 'Tiger Gate', '虎門から出る', '호문으로 퇴장', 'Ra Hổ Môn', 'ประตูเสือ')
+    ],
+    /* [from, to, step, caption, route-specific line (optional)] — times in seconds */
+    cues: [
+      [4.5, 11.5, 1, T6('從右手邊的龍門進入', 'Enter through the Dragon Gate on the right', '右手の龍門から入る', '오른쪽 용문으로 들어가요', 'Vào bằng Long Môn bên phải', 'เข้าทางประตูมังกรด้านขวา')],
+      [11.5, 16.4, 1, T6('在洗果台清洗供品', 'Rinse your offerings', '洗果台で供物を洗う', '세과대에서 공양물을 씻어요', 'Rửa lễ vật ở bồn rửa', 'ล้างของไหว้ที่อ่างล้าง'), 'offers'],
+      [16.4, 19.6, 1, T6('拿一個供盤，擺好供品', 'Take a tray and set your offerings on it', '供え盆に供物を並べる', '쟁반에 공양물을 올려요', 'Lấy khay, bày lễ vật lên', 'หยิบถาดแล้ววางของไหว้')],
+      [19.6, 22.5, 1, T6('從龍門走進廟裡', 'Now go in through the Dragon Gate', '龍門をくぐって境内へ', '용문을 지나 안으로', 'Đi vào qua Long Môn', 'เดินเข้าทางประตูมังกร')],
+      [22.5, 27.6, 2, T6('雙手合十，靜下心來', 'Palms together, calm your mind', '手を合わせ、心を静める', '두 손을 모으고 마음을 가라앉혀요', 'Chắp tay, tĩnh tâm', 'พนมมือ ทำใจให้สงบ')],
+      [27.6, 34.5, 2, T6('向神明說姓名、生日、住址和心願', 'Tell the deity your name, birthday, address and wish', '名前・誕生日・住所と願いを伝える', '이름·생일·주소와 소원을 아뢰요', 'Thưa tên, ngày sinh, địa chỉ và mong ước', 'บอกชื่อ วันเกิด ที่อยู่ และคำขอ'), 'wish'],
+      [34.5, 39.6, 3, T6('第一位：觀世音菩薩', 'First: Guanyin', 'まず観世音菩薩', '먼저 관세음보살', 'Đầu tiên: Quan Âm', 'องค์แรก: กวนอิม')],
+      [39.6, 43.5, 3, T6('再拜文殊菩薩', 'Then: Manjushri', '次に文殊菩薩', '이어서 문수보살', 'Tiếp: Văn Thù Bồ Tát', 'ต่อด้วย: พระมัญชุศรี'), 'manju'],
+      [43.5, 47.2, 3, T6('再拜普賢菩薩', 'Then: Samantabhadra', '次に普賢菩薩', '이어서 보현보살', 'Tiếp: Phổ Hiền Bồ Tát', 'ต่อด้วย: พระสมันตภัทร')],
+      [47.2, 50.1, 3, T6('轉身向外', 'Turn around', '振り返る', '뒤로 돌아요', 'Quay người ra ngoài', 'หันหลังกลับ')],
+      [50.1, 55.2, 3, T6('面向天空，拜天公', 'Face the sky, pray to Tiangong', '天に向かい天公を拝む', '하늘을 향해 천공께', 'Hướng lên trời, lạy Thiên Công', 'หันสู่ฟ้า ไหว้เทียนกง')],
+      [55.2, 59.4, 3, T6('到後殿，依序參拜', 'Rear Hall, in order', '後殿を順に参拝', '후전을 순서대로', 'Hậu điện, lễ theo thứ tự', 'วิหารหลัง ไหว้ตามลำดับ'), 'main'],
+      [59.4, 66.9, 3, T6('華佗廳 → 太歲廳', 'Hua Tuo Hall → Taisui Hall', '華佗庁 → 太歳庁', '화타청 → 태세청', 'Sảnh Hoa Đà → Sảnh Thái Tuế', 'ห้องฮัวโต๋ → ห้องไท่ส่วย')],
+      [66.9, 71.2, 3, T6('有特別的心願？繞完一圈再細說', 'Special prayer? Do it after the circuit', '特別な願いは一巡してから', '특별한 소원은 한 바퀴 돈 뒤에', 'Có điều cầu riêng? Lễ hết một vòng rồi thưa kỹ', 'มีคำขอพิเศษ? ไหว้ครบรอบก่อน'), 'special'],
+      [71.2, 75.6, 4, T6('請了紅線或香火袋？', 'Red thread or incense bag?', '赤い糸や香火袋を受けたら', '붉은 실이나 향화대를 받았다면', 'Xin chỉ đỏ hay túi hương?', 'ได้ด้ายแดงหรือถุงหอม?'), 'item'],
+      [75.6, 79.2, 4, T6('先向神明稟告', 'Tell the deity your request', 'まず神様に報告', '먼저 신께 아뢰요', 'Thưa với thần trước', 'บอกเทพเจ้าก่อน')],
+      [79.2, 82.4, 4, T6('拿到觀音爐上方', 'Hold it above the Guanyin censer', '観音炉の上にかざす', '관음로 위로 들어요', 'Cầm lên phía trên lư Quan Âm', 'ยกขึ้นเหนือกระถางกวนอิม')],
+      [82.4, 92.2, 4, T6('順時針繞三圈', 'Circle clockwise × 3', '時計回りに三周', '시계 방향으로 세 바퀴', 'Quơ thuận chiều × 3 vòng', 'วนตามเข็มนาฬิกา × 3')],
+      [92.2, 95.9, 5, T6('由左側的虎門離開', 'Exit through the Tiger Gate', '左の虎門から出る', '왼쪽 호문으로 나가요', 'Ra bằng Hổ Môn bên trái', 'ออกทางประตูเสือด้านซ้าย')],
+      [95.9, 101.4, 5, T6('把煩惱留下', 'Leave misfortune behind', '厄はここに置いて', '액운은 두고 가요', 'Để lại điều xui', 'ทิ้งเรื่องร้ายไว้')],
+      [101.4, 107.2, 5, T6('把好運帶回家', 'Take good fortune home', '福を持ち帰る', '복을 가지고 가요', 'Mang may mắn về nhà', 'พาโชคดีกลับบ้าน')]
+    ],
+    /* route-specific second lines */
+    extra: {
+      wish: {
+        money: T6('例：事業順利、財源廣進', 'e.g. a thriving career and steady income', '例：仕事運・金運アップ', '예: 사업 번창, 재물운', 'VD: sự nghiệp thuận lợi, tài lộc dồi dào', 'เช่น การงานรุ่งเรือง เงินทองไหลมา'),
+        love: T6('例：遇見對的人、感情順利', 'e.g. meeting the right person', '例：良い出会い・恋愛成就', '예: 좋은 인연을 만나기', 'VD: gặp đúng người, tình cảm êm ấm', 'เช่น เจอคนที่ใช่'),
+        study: T6('例：考試順利、金榜題名', 'e.g. passing your exams', '例：試験合格', '예: 시험 합격', 'VD: thi cử đỗ đạt', 'เช่น สอบผ่าน'),
+        all: T6('例：全家平安健康', 'e.g. health and peace for the family', '例：家内安全・健康', '예: 가족의 평안과 건강', 'VD: cả nhà bình an, mạnh khỏe', 'เช่น ครอบครัวสุขภาพดี')
+      },
+      manju: { study: T6('★ 學業路線：向文殊菩薩求智慧', '★ Study route: ask Manjushri for wisdom', '★ 学業ルート：文殊菩薩に知恵を', '★ 학업 코스: 문수보살께 지혜를', '★ Lộ trình học hành: cầu trí tuệ', '★ เส้นทางการเรียน: ขอปัญญา') },
+      main: {
+        money: T6('★ 你的第 4 站：天上聖母殿・福德正神', '★ Your stop 4: Earth God in the Mazu Hall', '★ 第4か所：天上聖母殿・福徳正神', '★ 4번째: 천상성모전 복덕정신', '★ Trạm 4: Phúc Đức Chính Thần', '★ จุดที่ 4: เทพฝูเต๋อ วิหารมาจู่'),
+        love: T6('★ 你的第 4 站：月老廳', '★ Your stop 4: Yue Lao', '★ 第4か所：月老庁', '★ 4번째: 월로청', '★ Trạm 4: Nguyệt Lão', '★ จุดที่ 4: เยวี่ยเหลา'),
+        study: T6('★ 你的第 4 站：文昌帝君殿', '★ Your stop 4: Wenchang Hall', '★ 第4か所：文昌帝君殿', '★ 4번째: 문창제군전', '★ Trạm 4: Văn Xương Đế Quân', '★ จุดที่ 4: วิหารเหวินชาง')
+      },
+      special: {
+        money: T6('第 5 站到關聖帝君殿抽關帝籤', 'Stop 5: draw a Guan Gong fortune', '第5か所で関帝籤を', '5번째: 관제첨 뽑기', 'Trạm 5: rút xăm Quan Thánh', 'จุดที่ 5: เซียมซีกวนอู'),
+        love: T6('繞完一圈再到月老廳擲筊求紅線', 'Then ask Yue Lao for a red thread', 'その後、月老庁で赤い糸を', '그다음 월로청에서 붉은 실을', 'Rồi đến Nguyệt Lão xin chỉ đỏ', 'แล้วไปขอด้ายแดงที่เยวี่ยเหลา'),
+        study: T6('第 5 站到三川殿抽觀音籤', 'Stop 5: draw a Guanyin fortune', '第5か所で観音籤を', '5번째: 관음첨 뽑기', 'Trạm 5: rút xăm Quan Âm', 'จุดที่ 5: เซียมซีกวนอิม')
+      },
+      item: {
+        money: T6('★ 第 7 站請平安符（錢母）', '★ Stop 7: an amulet or lucky coin', '★ 第7か所でお守り（銭母）', '★ 7번째: 부적(전모)', '★ Trạm 7: bùa / đồng tiền may mắn', '★ จุดที่ 7: เครื่องราง/เหรียญนำโชค'),
+        love: T6('★ 紅線＋第 7 站的平安符一起過爐', '★ Red thread + your amulet together', '★ 赤い糸とお守りを一緒に', '★ 붉은 실과 부적을 함께', '★ Chỉ đỏ + bùa ở trạm 7 cùng hơ', '★ ด้ายแดงกับเครื่องรางพร้อมกัน'),
+        study: T6('★ 第 7 站請平安符（文昌筆）', '★ Stop 7: an amulet or Wenchang pen', '★ 第7か所でお守り（文昌筆）', '★ 7번째: 부적(문창필)', '★ Trạm 7: bùa / bút Văn Xương', '★ จุดที่ 7: เครื่องราง/ปากกาเหวินชาง'),
+        all: T6('★ 請了平安符，最後一起過爐', '★ Get an amulet, then pass it over the burner', '★ お守りを受けたら最後に炉へ', '★ 부적을 받고 마지막에 과로', '★ Thỉnh bùa rồi hơ qua lư ở cuối', '★ รับเครื่องรางแล้วผ่านกระถางตอนท้าย')
+      }
+    }
+  };
+})();
