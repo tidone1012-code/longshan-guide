@@ -27,7 +27,7 @@
   const routeDone = () => !!R() && stops().every(id => S.stamps.includes(id));
   /* v28: every route = its stamped stops + the shared ending 求籤 → 解籤 → 平安符 → 觀音爐過爐 */
   const TAIL = () => L.tail || [];
-  const planOf = r => r.stops.concat(TAIL());
+  const planOf = r => r.stops.concat(TAIL().filter(k => k !== 'guolu' || (r === R() && !!S.order)));   // 過爐 only appears after an amulet is bought
   const plan = () => (R() ? planOf(R()) : []);
   const isTail = k => TAIL().includes(k);
   const tailDone = k => k === 'qian' ? S.f.step >= 4 && !!S.f.stick : k === 'jieqian' ? !!S.f.taken : k === 'amulet' ? !!(S.order || S.amuletOk) : k === 'guolu' ? !!S.guolu : false;
@@ -174,9 +174,9 @@
       const lines = ['masMap1', 'masMap2', 'masMap3'].map(k => t(k));
       const el = document.createElement('div');
       el.className = 'dlg'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-live', 'polite');
-      el.innerHTML = `<button type="button" class="dlg-skip">${t('dlgSkip')}<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg></button>
-        <div class="dlg-stage"><img class="dlg-chr" src="m/show.webp" alt="" draggable="false">
-          <div class="dlg-box"><span class="dlg-name">${t('masName')}</span><p class="dlg-text"></p><span class="dlg-dots">${lines.map(() => '<i></i>').join('')}</span><span class="dlg-next" aria-hidden="true"></span></div></div>`;
+      el.innerHTML = `<div class="dlg-stage"><img class="dlg-chr" src="m/show.webp" alt="" draggable="false">
+          <div class="dlg-box"><span class="dlg-name">${t('masName')}</span><p class="dlg-text"></p><span class="dlg-dots">${lines.map(() => '<i></i>').join('')}</span><span class="dlg-next" aria-hidden="true"></span></div>
+          <div class="dlg-foot"><span class="dlg-hint">${t('dlgTap')}</span><button type="button" class="dlg-skip">${t('dlgSkip')}<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg></button></div></div>`;
       document.body.appendChild(el); document.body.classList.add('intro-mas');
       const txt = el.querySelector('.dlg-text'), chr = el.querySelector('.dlg-chr'), dots = el.querySelectorAll('.dlg-dots i');
       const poses = ['show', 'smart', 'cheer'];
@@ -428,7 +428,7 @@
   const cartLines = () => Object.entries(S.cart).filter(([, q]) => q > 0).map(([c, q]) => { const p = L.products.find(x => x.code === c); return p ? { p, q, sum: priceOf(p) * q } : null; }).filter(Boolean);
   const cartCount = () => cartLines().reduce((a, l) => a + l.q, 0);
   const cartTotal = () => cartLines().reduce((a, l) => a + l.sum, 0);
-  const qtyCtl = (p) => { const q = S.cart[p.code] || 0; return q ? `<div class="qty"><button type="button" data-dec="${p.code}" aria-label="−">−</button><b>${q}</b><button type="button" data-inc="${p.code}" aria-label="+">+</button></div>` : `<button type="button" class="btn ghost addb" data-inc="${p.code}">+ ${t('add')}</button>`; };
+  const qtyCtl = (p) => { const q = S.cart[p.code] || 0; return q ? `<div class="qty"><button type="button" data-dec="${p.code}" aria-label="−">−</button><input class="qin" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" value="${q}" data-qty="${p.code}" aria-label="${p.code} qty"><button type="button" data-inc="${p.code}" aria-label="+">+</button></div>` : `<button type="button" class="btn ghost addb" data-inc="${p.code}">+ ${t('add')}</button>`; };
   const prodCard = (p) => `
         <div class="prod">
           ${priceOf(p) !== p.price ? `<span class="badge">${t('off')}</span>` : ''}
@@ -447,7 +447,7 @@
       ${R() ? `<div class="eyebrow st-eb">${routeChip()}<span>${stLabel('amulet')}</span></div>` : ''}
       ${mas('love', t('masShop', { r: tx(r.name) }), 'mas-say mas-shop')}
       <div class="voucher" role="dialog" aria-modal="true" aria-label="${t('voucherTitle')}">
-        <a class="v-x" href="${R() ? '#guolu' : '#card'}" data-amulet="1" aria-label="${t('close')}">×</a>
+        <a class="v-x" href="#card" data-amulet="1" aria-label="${t('close')}">×</a>
         <div class="v-head"><span class="v-pct">${t('off')}</span><div><h2>${t('voucherTitle')}</h2></div></div>
         <div class="v-cut" aria-hidden="true"></div>
         <div class="v-items">${items.map(p => `
@@ -456,7 +456,7 @@
             <div class="v-t"><span class="code" style="color:${p.color}">${p.code}</span><b>${tx(p.name)}</b><span class="pr">${money(priceOf(p))}${priceOf(p) !== p.price ? ` <s>${money(p.price)}</s>` : ''}</span></div>
             ${qtyCtl(p)}
           </div>`).join('')}</div>
-        <div class="v-foot">${cartCount() ? `<a class="btn gold block" href="#pay">${t('mCart')} · ${cartCount()} · ${money(cartTotal())} →</a>` : ''}<a class="v-more" href="#shopall">${t('seeMore')} →</a>${R() ? `<a class="btn ghost block v-guolu" href="#guolu" data-amulet="1">${t('toGuolu', { n: stNo('guolu') })} →</a>` : ''}</div>
+        <div class="v-foot">${cartCount() ? `<a class="btn gold block" href="#pay">${t('mCart')} · ${cartCount()} · ${money(cartTotal())} →</a>` : ''}<div class="v-row one"><a class="btn ghost v-more2" href="#shopall" data-amulet="1">${t('seeMore')} →</a></div></div>
       </div>
     </div>`;
   };
@@ -491,7 +491,7 @@
       ${lines.length ? `<section class="box"><ul class="cartlist">${lines.map(l => `<li>
           <span class="ci-img">${l.p.img ? `<img src="${l.p.img}" alt="">` : ''}</span>
           <span class="ci-t"><b>${l.p.code}</b> ${tx(l.p.name)}<small>${money(priceOf(l.p))}</small></span>
-          <span class="ci-q"><button type="button" data-dec="${l.p.code}" aria-label="−">−</button><b>${l.q}</b><button type="button" data-inc="${l.p.code}" aria-label="+">+</button></span>
+          <span class="ci-q"><button type="button" data-dec="${l.p.code}" aria-label="−">−</button><input class="qin" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" value="${l.q}" data-qty="${l.p.code}" aria-label="${l.p.code} qty"><button type="button" data-inc="${l.p.code}" aria-label="+">+</button></span>
           <button type="button" class="ci-x" data-rm="${l.p.code}" aria-label="${t('remove')}">${ICON.trash}</button>
         </li>`).join('')}</ul>
         <div class="ci-total"><span>${t('total')}</span><b>${money(cartTotal())}</b></div></section>
@@ -501,7 +501,7 @@
           <span class="pl-t"><b>${t(m.name)}</b>${m.sub ? `<small>${t(m.sub)}</small>` : ''}</span><span class="pl-r" aria-hidden="true"></span></button>`).join('')}</div>
         <p class="note">${t('payDemo')}</p></section>
       ${actions(`<button type="button" class="btn block" data-act="placeOrder">${payChoice === 'cash' ? t('payCashNm') : t('payNow')} · ${money(cartTotal())}</button>`, subLink('#shopall', t('seeMore'), ICON.gift))}`
-      : `<div class="empty">${mas('dream', '', 'mas-empty')}<b>${t('cartEmpty')}</b><p class="muted">${t('cartEmptyLead')}</p><a class="btn" href="#shopall">${t('mShop')} →</a></div>${actions(R() ? `<a class="btn block" href="#guolu" data-amulet="1">${t('toGuolu', { n: stNo('guolu') })} →</a>` : '', subLink('#card', t('cardTitle'), ICON.seal))}`}
+      : `<div class="empty">${mas('dream', '', 'mas-empty')}<b>${t('cartEmpty')}</b><p class="muted">${t('cartEmptyLead')}</p><a class="btn" href="#shopall">${t('mShop')} →</a></div>${actions(subLink('#card', t('cardTitle'), ICON.seal))}`}
     </div>`;
   };
 
@@ -517,29 +517,40 @@
         <tr class="tot"><td>${t('amount')}</td><td>${money(o.amount)}</td></tr></tbody></table></section>
       <p class="note">${t('pickupAt')}</p>
       <p class="note">${t('guoLu')}</p>
-      ${actions(R() && !S.guolu ? `<a class="btn gold block" href="#guolu">${t('toGuolu', { n: stNo('guolu') })} →</a>` : `<a class="btn gold block" href="#card">${t('toCard')} →</a>`)}
+      ${actions(R() && S.order && !S.guolu ? `<a class="btn gold block" href="#guolu">${t('toGuolu', { n: stNo('guolu') })} →</a>` : `<a class="btn gold block" href="#card">${t('toCard')} →</a>`)}
     </div>`;
   };
 
   /* ---------- 第 8 站：觀音爐過爐 ---------- */
   let guoluN = 0;
   V.guolu = () => {
-    if (!R()) return go('card');
+    if (!R() || !S.order) return go('card');
     const love = S.route === 'love', n = S.guolu ? 3 : guoluN;
     return `
     <div class="view guoluv" style="--rc:${R().color}">
       <div class="eyebrow">${routeChip()}<span>${stLabel('guolu')}</span></div>
       <h2>${t('guoluTitle')}</h2>
       ${mas(S.guolu ? 'cheer' : 'smart', S.guolu ? t('guoluDone') : t(love ? 'masGuoluLove' : 'masGuolu'), 'mas-say')}
-      <div class="gl-stage ${S.guolu ? 'done' : ''}" id="glStage" role="button" tabindex="0" aria-label="${t('guoluTap')}">
-        ${ringsSVG}
+      <div class="gl-stage ${S.guolu ? 'done' : ''}" id="glStage" tabindex="0" aria-label="${t('guoluDrag')}">
+        <svg class="gl-ring gl-back" viewBox="0 0 400 300" aria-hidden="true">
+          <ellipse cx="200" cy="144" rx="144" ry="44" class="gl-track"/>
+          <path class="gl-prog" d="M200 188 A144 44 0 1 1 200.01 188" pathLength="100"/>
+          <path class="gl-arr" d="M-7 -6 L5 0 L-7 6" transform="translate(200 100)"/>
+        </svg>
         <div class="gl-censer">${window.LSArt.censer('觀音')}</div>
-        <div class="gl-orbit" id="glOrbit"><span class="gl-item">${love ? '<i class="gl-thread"></i>' : ''}<i class="gl-fu">符</i></span></div>
-        ${S.guolu ? `<span class="gl-seal">爐</span>` : ''}
+        <span class="gl-smoke" aria-hidden="true"><i></i><i></i><i></i></span>
+        <svg class="gl-ring gl-front" viewBox="0 0 400 300" aria-hidden="true">
+          <defs><clipPath id="glNear"><rect x="0" y="144" width="400" height="156"/></clipPath></defs>
+          <g clip-path="url(#glNear)"><ellipse cx="200" cy="144" rx="144" ry="44" class="gl-track"/><path class="gl-prog" d="M200 188 A144 44 0 1 1 200.01 188" pathLength="100"/></g>
+          <path class="gl-arr" d="M7 -6 L-5 0 L7 6" transform="translate(200 188)"/>
+          <path class="gl-arr" d="M-6 7 L0 -5 L6 7" transform="translate(56 144)"/>
+          <path class="gl-arr" d="M-6 -7 L0 5 L6 -7" transform="translate(344 144)"/>
+        </svg>
+        ${S.guolu ? `<span class="gl-seal">爐</span>` : `<span class="gl-item" id="glItem">${love ? '<i class="gl-thread"></i>' : ''}<i class="gl-fu">符</i></span>`}
       </div>
-      <div class="shakes gl-count" id="glCount">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}"></span>`).join('')}<small>${t('guoluN', { n })}</small></div>
+      <div class="shakes gl-count" id="glCount">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}"></span>`).join('')}<small>${S.guolu ? t('guoluN', { n: 3 }) : n ? t('guoluN', { n }) : t('guoluDrag')}</small></div>
       <ol class="steps gl-steps">${[].concat(t('guoluSteps')).map(s => `<li>${s}</li>`).join('')}</ol>
-      ${actions(S.guolu ? `<a class="btn gold block" href="#card">${t('toCard')} →</a>` : `<button type="button" class="btn block" data-act="guolu">${t('guoluTap')}</button>`)}
+      ${S.guolu ? actions(`<a class="btn gold block" href="#card">${t('toCard')} →</a>`) : ''}
     </div>`;
   };
 
@@ -637,6 +648,8 @@
     if (v === 'scan') { qrInto($('#fakeQr'), 'LONGSHAN-STAMP|' + nextStop()); scanT = setTimeout(scanOk, 800 + Math.random() * 400); }
     if (v === 'routes') initCarousel();
     if (v === 'fortune') armFortune();
+    if (v === 'guolu') armGuolu();
+    if (v === 'routes' || v === 'overview') setTimeout(preloadHowto, 250);
     if (v === 'deity') armFlip();
     if (v !== 'home') document.body.classList.remove('intro-wait');
     bgmApply(); drawMusicBtn();
@@ -1088,7 +1101,7 @@
       S.date = new Date().toISOString().slice(0, 10); save(); location.hash = '#overview'; openHowto(); return;
     }
     if (b.dataset.rm) { delete S.cart[b.dataset.rm]; save(); render(false); return; }
-    if (b.dataset.inc) { S.cart[b.dataset.inc] = (S.cart[b.dataset.inc] || 0) + 1; save(); render(false); return; }
+    if (b.dataset.inc) { S.cart[b.dataset.inc] = Math.min(999, (S.cart[b.dataset.inc] || 0) + 1); save(); render(false); return; }
     if (b.dataset.dec) { S.cart[b.dataset.dec] = Math.max(0, (S.cart[b.dataset.dec] || 0) - 1); save(); render(false); return; }
     if (b.dataset.pay) { payChoice = b.dataset.pay; render(false); return; }
     const a = b.dataset.act;
@@ -1129,7 +1142,6 @@
     if (a === 'qflip') { const c = $('#qcard'); if (c && c._flip) c._flip(1); return; }
     if (a === 'readDone') { S.f.taken = true; save(); location.hash = '#shop'; }
     if (a === 'howto') openHowto();
-    if (a === 'guolu') guoluCircle();
     if (a === 'placeOrder') {
       const lines = cartLines(); if (!lines.length) return;
       S.order = { no: 'LS' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + String(1000 + rand(9000)), amount: cartTotal(), paid: payChoice !== 'cash', method: payChoice, lines: lines.map(l => ({ code: l.p.code, q: l.q, sum: l.sum })) };
@@ -1138,22 +1150,80 @@
   });
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'flip') { e.preventDefault(); e.target.click(); } });
 
-  /* ---------- 第 8 站：過爐 — each tap circles the amulet once round the burner ---------- */
-  let glBusy = false;
-  function guoluCircle() {
-    if (glBusy || S.guolu || view() !== 'guolu') return;
-    const orb = $('#glOrbit'), cnt = $('#glCount'); if (!orb) return;
-    glBusy = true; audio();
-    orb.classList.remove('go'); void orb.offsetWidth; orb.classList.add('go');
-    play('tick', 0.5, 1.3); setTimeout(() => play('tick2', 0.4, 1.5), 450);
-    setTimeout(() => {
-      glBusy = false; guoluN = Math.min(3, guoluN + 1);
-      if (cnt) { cnt.querySelectorAll('span').forEach((x, i) => x.classList.toggle('on', i < guoluN)); cnt.querySelector('small').textContent = t('guoluN', { n: guoluN }); }
-      if (guoluN >= 3) { S.guolu = true; S.amuletOk = true; save(); setTimeout(() => { render(false); play('land1', 1, 0.62) || synthClack(0.9, 0.5); try { navigator.vibrate && navigator.vibrate([18, 40, 12]); } catch (_) {} }, 250); }
-    }, reduced() ? 50 : 1000);
+  /* typed quantities (bulk orders): commit on change, keep 0–999 */
+  document.addEventListener('change', e => {
+    const q = e.target.closest && e.target.closest('input.qin'); if (!q) return;
+    let n = parseInt(q.value, 10); if (!Number.isFinite(n) || n < 0) n = 0; n = Math.min(999, n);
+    S.cart[q.dataset.qty] = n; if (!n) delete S.cart[q.dataset.qty]; save(); render(false);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('input.qin')) e.target.blur(); });
+  document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input.qin')) setTimeout(() => { try { e.target.select(); } catch (_) {} }, 0); });
+
+  /* ---------- 第 8 站：過爐 — hold the amulet and circle it clockwise above the burner three times.
+     The burner is drawn from the front, slightly from above, so the circle is a flat ellipse over the bowl:
+     the far half passes behind the incense (smaller, dimmer), the near half in front (bigger). ---------- */
+  function armGuolu() {
+    const st = $('#glStage'), it = $('#glItem'); if (!st || !it || S.guolu) return;
+    const progs = st.querySelectorAll('.gl-prog'), cnt = $('#glCount');
+    const E = { cx: .5, cy: .48, rx: .36, ry: .1467 };   // ellipse in stage fractions (matches the SVG: 200,144 / 144×44 in 400×300)
+    let lap = 0, acc = 0, last = null, drag = false, pid = null, ang = Math.PI / 2;   // start at the near point
+    const put = a => {
+      const r = st.getBoundingClientRect(), x = (E.cx + E.rx * Math.cos(a)) * r.width, y = (E.cy + E.ry * Math.sin(a)) * r.height;
+      const near = Math.sin(a);                       // -1 far … +1 near
+      const sc = .78 + .3 * (near + 1) / 2;           // perspective size
+      const tilt = -Math.cos(a) * 10;                 // leans with the direction of travel
+      it.style.left = x + 'px'; it.style.top = y + 'px';
+      it.style.transform = `translate(-50%,-72%) scale(${sc.toFixed(3)}) rotate(${tilt.toFixed(1)}deg)`;
+      it.style.zIndex = near < -0.05 ? '2' : '6';     // behind the burner on the far side
+      it.style.filter = near < 0 ? `brightness(${(.86 + .14 * (1 + near)).toFixed(3)}) saturate(.9)` : '';
+    };
+    put(ang);
+    const setProg = () => progs.forEach(p => { p.style.strokeDashoffset = String(100 - Math.max(0, Math.min(1, acc / (2 * Math.PI))) * 100); });
+    setProg();
+    const countUI = () => { if (!cnt) return; cnt.querySelectorAll('span').forEach((x, i) => x.classList.toggle('on', i < lap)); cnt.querySelector('small').textContent = t('guoluN', { n: lap }); };
+    const finish = () => {
+      drag = false; S.guolu = true; S.amuletOk = true; guoluN = 3; save();
+      st.classList.add('glow'); play('land1', 1, 0.62) || synthClack(0.9, 0.5);
+      try { navigator.vibrate && navigator.vibrate([18, 40, 12]); } catch (_) {}
+      setTimeout(() => render(false), 700);
+    };
+    const angleAt = (cx, cy) => {   // finger → angle on the ellipse (project into circle space)
+      const r = st.getBoundingClientRect();
+      const u = ((cx - r.left) / r.width - E.cx) / E.rx, v = ((cy - r.top) / r.height - E.cy) / E.ry;
+      return Math.hypot(u, v) < .3 ? null : Math.atan2(v, u);
+    };
+    const step = a => {
+      let d = a - ang; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+      d = Math.max(-.9, Math.min(.9, d));                // no teleporting across the burner
+      ang += d; put(ang);
+      acc = Math.max(0, acc + d);                        // clockwise (far side moving right) counts; going back undoes it
+      if (acc >= 2 * Math.PI) {
+        acc -= 2 * Math.PI; lap++; countUI(); play('tick2', .6, 1.4); vChimeSoft();
+        st.classList.remove('lap'); void st.offsetWidth; st.classList.add('lap');
+        if (lap >= 3) { acc = 2 * Math.PI; setProg(); finish(); return; }
+      }
+      setProg();
+    };
+    st.addEventListener('pointerdown', e => {
+      if (S.guolu) return;
+      drag = true; pid = e.pointerId; audio(); try { st.setPointerCapture(pid); } catch (_) {}
+      st.classList.add('holding'); last = angleAt(e.clientX, e.clientY);
+      e.preventDefault();
+    });
+    st.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== pid) return;
+      const a = angleAt(e.clientX, e.clientY); if (a == null) return;
+      if (last != null) { let d = a - last; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; if (Math.abs(d) < 1.2) step(ang + d); }
+      last = a;
+    });
+    const up = e => { if (!drag || e.pointerId !== pid) return; drag = false; st.classList.remove('holding'); };
+    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+    st.addEventListener('keydown', e => {   // keyboard: each Enter = one lap
+      if ((e.key === 'Enter' || e.key === ' ') && !S.guolu) { e.preventDefault(); let k = 0; const tm = setInterval(() => { step(ang + Math.PI / 18); if (++k >= 36 || S.guolu) clearInterval(tm); }, 16); }
+    });
+    window.addEventListener('resize', () => { if (document.body.contains(it)) put(ang); });
   }
-  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'glStage') { e.preventDefault(); guoluCircle(); } });
-  document.addEventListener('click', e => { if (e.target.closest('#glStage')) guoluCircle(); });
+  function vChimeSoft() { const c = ensureAC(); if (!c || c.state !== 'running') return; const t0 = c.currentTime + .01, o = c.createOscillator(), g = c.createGain(); o.frequency.value = 1318.5; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.12, t0 + .008); g.gain.exponentialRampToValueAtTime(.0005, t0 + 1.2); o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + 1.3); }
 
   /* a soft temple-bell ding when the film moves to the next step (synthesised) */
   function vChime() {
@@ -1162,7 +1232,18 @@
     [[1, 1, 1.8], [2.76, .45, 1.1], [5.4, .22, .6]].forEach(([r, a, d]) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 1046.5 * r; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(a, t0 + .006); g.gain.exponentialRampToValueAtTime(.0005, t0 + d); o.connect(g).connect(out); o.start(t0); o.stop(t0 + d + .05); });
   }
   /* ---------- how-to-pray video (after choosing a route): the English captions are covered with the visitor's language + route tips ---------- */
-  let vEl = null;
+  let vEl = null, vPre = null, mPre = null;
+  /* warm the film and its music while the visitor is still choosing a route, so it starts at once after 選 */
+  function preloadHowto() {
+    const H = L.howto; if (!H || vPre) return;
+    vPre = document.createElement('video');
+    Object.assign(vPre, { muted: true, playsInline: true, preload: 'auto', src: H.src, poster: H.poster });
+    vPre.setAttribute('playsinline', ''); vPre.setAttribute('webkit-playsinline', ''); vPre.setAttribute('muted', '');
+    vPre.id = 'vVid'; vPre.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+    document.body.appendChild(vPre); try { vPre.load(); } catch (_) {}
+    mPre = new Audio(H.music); mPre.preload = 'auto';
+    const img = new Image(); img.src = H.poster;
+  }
   function openHowto() {
     const H = L.howto; if (!H) return;
     closeHowto(true); audio();
@@ -1183,14 +1264,16 @@
     const segAt = tm => segs.find(g => tm >= g[0] && tm < g[1]) || segs[segs.length - 1];
     const realAt = tm => segs.reduce((a, g) => a + (tm >= g[1] ? g[3] : tm > g[0] ? (tm - g[0]) / g[4] : 0), 0);
     const realTotal = segs.reduce((a, g) => a + g[3], 0);
-    const music = new Audio(H.music); music.preload = 'auto'; music.volume = 0.6;
+    preloadHowto();
+    const music = mPre || new Audio(H.music); mPre = null; music.preload = 'auto'; music.volume = 0.6; try { music.currentTime = 0; } catch (_) {}
     const musicOn = () => S.music !== false;
     const wrap = document.createElement('div');
     wrap.className = 'vmodal'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', tr(H.title));
     wrap.innerHTML = `
       <div class="vbox">
         <div class="vframe" id="vFrame">
-          <video id="vVid" src="${H.src}" poster="${H.poster}" playsinline webkit-playsinline muted autoplay preload="auto"></video>
+          <i class="vslot"></i>
+          <div class="vload" aria-live="polite"><span class="spin"></span></div>
           <div class="vo vo-intro"><small>${tr(H.temple)}</small><b>${tr(H.title)}</b><span class="vo-pill">${tr(H.steps)}</span>${chip}</div>
           <div class="vo vo-top"><span class="vo-pill" id="voPill"></span><b id="voTitle"></b>${chip}</div>
           <div class="vo vo-cap"><p id="voCap"></p><small id="voEx"></small></div>
@@ -1204,7 +1287,15 @@
           <button type="button" class="vskip" data-v="close">${t('vSkip')} ›</button></div>
       </div>`;
     document.body.appendChild(wrap); document.body.classList.add('vopen'); vEl = wrap;
-    const vid = wrap.querySelector('#vVid'), fillEl = wrap.querySelector('#vFill');
+    const vid = vPre; vPre = null;   // reuse the element that has been buffering since the route list opened
+    vid.removeAttribute('style'); vid.autoplay = true; vid.poster = H.poster;
+    wrap.querySelector('.vslot').replaceWith(vid);
+    const fillEl = wrap.querySelector('#vFill');
+    const started = () => { wrap.classList.add('started'); };
+    if (vid.readyState >= 3 && vid.currentTime > 0) started();
+    vid.addEventListener('playing', started);
+    vid.addEventListener('waiting', () => wrap.classList.add('buffering'));
+    vid.addEventListener('playing', () => wrap.classList.remove('buffering'));
     let last = '';
     const sync = () => {
       const tm = vid.currentTime || 0, dur = vid.duration || 112;
@@ -1227,7 +1318,9 @@
     };
     let raf = 0; const loop = () => { sync(); raf = requestAnimationFrame(loop); };
     const musicSync = () => { if (!musicOn()) { music.pause(); return; } const want = Math.min(realAt(vid.currentTime), (music.duration || 61) - .2); if (Math.abs(music.currentTime - want) > .35) { try { music.currentTime = want; } catch (_) {} } if (music.paused && !vid.paused) music.play().catch(() => {}); };
-    vid.addEventListener('play', () => { wrap.classList.remove('paused'); wrap.querySelector('#vEnd').hidden = true; cancelAnimationFrame(raf); loop(); musicSync(); });
+    vid.addEventListener('play', () => { wrap.classList.remove('paused'); wrap.querySelector('#vEnd').hidden = true; cancelAnimationFrame(raf); loop(); });
+    vid.addEventListener('playing', musicSync);
+    vid.addEventListener('waiting', () => music.pause());
     vid.addEventListener('pause', () => { wrap.classList.add('paused'); cancelAnimationFrame(raf); sync(); if (!vid.ended) music.pause(); });
     vid.addEventListener('seeked', () => { if (!vid.paused) musicSync(); else { try { music.currentTime = Math.min(realAt(vid.currentTime), (music.duration || 61) - .2); } catch (_) {} } });
     vid.addEventListener('ended', () => { wrap.querySelector('#vEnd').hidden = false; });
@@ -1252,7 +1345,8 @@
     document.addEventListener('keydown', wrap._key);
     sync();
     vid.playbackRate = segs[0][4];
-    if (musicOn()) music.play().catch(() => {});   // started inside the click that opened the video, so browsers allow sound
+    try { vid.currentTime = 0; } catch (_) {}
+    if (musicOn()) { const mp = music.play(); if (mp && mp.then) mp.then(() => { if (vid.paused || vid.readyState < 3 || !wrap.classList.contains('started')) music.pause(); }).catch(() => {}); }   // played inside the tap → sound is unlocked; it waits for the film
     const p = vid.play(); if (p && p.catch) p.catch(() => { wrap.classList.add('paused'); music.pause(); });
     requestAnimationFrame(() => wrap.classList.add('show'));
     setTimeout(() => { const sk = wrap.querySelector('.vskip'); if (sk) sk.focus({ preventScroll: true }); }, 50);
@@ -1281,7 +1375,7 @@
         <p><b>${t('templeName')}</b><br>${t('cAddr')}<br>${t('cTel')} <a href="tel:+886223025162">02-2302-5162</a><br>${t('cHours')}</p>
         <a class="textlink" href="https://www.google.com/maps/search/?api=1&query=Lungshan+Temple+Taipei" target="_blank" rel="noopener">${t('cMap')} ↗</a></details>
       <details class="dm-sec"><summary>${t('mAbout')}</summary>
-        ${mas('wink', t('masAbout'), 'mas-say mas-sm')}<p>${t('aboutLead')}</p><p class="dm-team"><b>${t('aboutGroup')} · ${t('aboutMembers')}</b><br>${L.team.join('・')}</p><p class="small">${t('aboutNote')}</p></details>`;
+        ${mas('wink', t('masAbout'), 'mas-say mas-sm')}<p>${t('aboutLead')}</p><p class="dm-team"><b>${t('aboutMembers')}</b><br>${L.team.join('・')}</p><p class="small">${t('aboutNote')}</p></details>`;
     $('#drawerTitle').innerHTML = `<img class="dr-logo" src="cis/logo_word.webp" alt="龍山寺 LUNGSHAN TEMPLE"><span class="sr">${t('menu')}</span>`;
   }
   const setDrawer = on => { drawer.hidden = !on; document.body.classList.toggle('drawer-open', on); menuBtn.setAttribute('aria-expanded', String(on)); if (on) { drawMenu(); $('#drawerClose').focus(); } };

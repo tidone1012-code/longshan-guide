@@ -1857,3 +1857,109 @@ body.vopen{overflow:hidden}
 html:not(:lang(zh-Hant)):not(:lang(ja)) .ov-plan{grid-template-columns:repeat(2,minmax(0,1fr))}
 html:not(:lang(zh-Hant)):not(:lang(ja)) .ov-plan b{-webkit-line-clamp:1}
 .vsnd svg{width:22px;height:22px}.vsnd .x{display:none}.vsnd.off .x{display:block}.vsnd.off .w{display:none}.vsnd.off{opacity:.7}
+
+/* ===================== v29: reading card fits every phone · intro skip at the bottom · drag-to-circle 過爐 ===================== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* the slip keeps its tall proportion, but never gets narrower than a readable card (iPhone small viewport made it ~200px) */
+.qcard{width:min(100%,400px,max(300px,calc((100svh - 330px) * .66)))}
+.qcard.is-back{width:min(100%,420px)}
+.qc-face,.qc-in{max-width:100%;overflow:hidden}
+.qc-sec{margin:0 7%}
+.qc-box{padding:13px 12px;overflow-wrap:anywhere}
+.qc-pl{white-space:normal;word-break:keep-all;line-break:strict;text-wrap:balance;font-size:clamp(11.5px,calc(5.3cqw - 2.4px),15.5px);line-height:1.75}
+.qc-plain{margin:12px 0 4px;text-wrap:pretty}
+:lang(zh-Hant) .qc-plain,:lang(ja) .qc-plain{text-align:justify;text-justify:inter-character}
+.qc-tip{padding-left:10%;padding-right:10%}
+.qc-tip p{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+:lang(vi) .qc-tip p,:lang(en) .qc-tip p,:lang(th) .qc-tip p{word-break:normal}
+.qc-lines{max-width:100%}
+
+/* intro dialogue: map tools wait until the talk is over; 跳過 sits under the box, easy to see */
+.zoomer{transition:opacity .3s,transform .3s}
+body.intro-mas .zoomer,body.intro-wait .zoomer{opacity:0;transform:translateX(14px);pointer-events:none}
+.dlg-foot{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:0 2px}
+.dlg-hint{font:600 13px/1.3 var(--sans);color:rgba(255,248,236,.85);text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.dlg .dlg-skip{position:static;top:auto;right:auto;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 16px 0 20px;border:2px solid #C8973A;border-radius:99px;background:#FFFDF8;color:#A3261B;font:800 16px/1 var(--sans);letter-spacing:.06em;box-shadow:0 6px 16px rgba(30,15,8,.28);cursor:pointer}
+.dlg .dlg-skip:active{transform:scale(.97)}
+.dlg .dlg-skip:focus-visible{outline:3px solid #1E5B57;outline-offset:2px}
+@media (min-width:760px){.dlg-foot{position:absolute;left:48px;right:48px;bottom:max(18px,env(safe-area-inset-bottom));margin:0}.dlg-stage{padding-bottom:86px}}
+
+/* 過爐: hold the amulet and draw circles */
+.gl-stage{min-height:0;aspect-ratio:1/1;max-width:340px;width:100%;margin:0 auto;touch-action:none;cursor:grab;border-radius:50%;background:radial-gradient(closest-side,#FFFDF7 0,#FBF4E7 62%,#F3E7D2 100%)}
+.gl-stage.holding{cursor:grabbing}
+.gl-stage .rings{display:none}
+.gl-guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gl-track{fill:none;stroke:#D9C49C;stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round}
+.gl-prog{fill:none;stroke:var(--rc,#A3261B);stroke-width:6;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .08s linear;opacity:.85}
+.gl-arr{fill:none;stroke:#C8973A;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.gl-censer{width:46%;position:relative;z-index:1}
+.gl-smoke{position:absolute;left:50%;top:24%;width:40px;height:60px;margin-left:-20px;pointer-events:none;z-index:1}
+.gl-smoke i{position:absolute;left:50%;bottom:0;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:rgba(160,150,140,.35);filter:blur(3px);animation:glSmoke 2.6s ease-out infinite}
+.gl-smoke i:nth-child(2){animation-delay:.9s}.gl-smoke i:nth-child(3){animation-delay:1.8s}
+@keyframes glSmoke{from{transform:translate(0,0) scale(.6);opacity:0}25%{opacity:.8}to{transform:translate(8px,-56px) scale(2.2);opacity:0}}
+.gl-item{position:absolute;z-index:3;left:50%;top:12%;width:40px;height:52px;transform:translate(-50%,-50%);pointer-events:none;offset-path:none;animation:none}
+.gl-stage:not(.holding) .gl-item{animation:glBob 1.6s ease-in-out infinite}
+@keyframes glBob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.gl-stage.holding .gl-item{filter:drop-shadow(0 0 10px rgba(255,190,80,.85))}
+.gl-item .gl-fu{font-size:21px;border-width:2px}
+.gl-item .gl-thread{left:-16px;top:8px;width:24px;height:36px}
+.gl-stage.lap .gl-prog{animation:glLap .5s ease}
+@keyframes glLap{0%{stroke-width:6}40%{stroke-width:12;stroke:#C8973A}100%{stroke-width:6}}
+.gl-stage.glow{box-shadow:0 0 0 6px rgba(200,151,58,.35),0 0 40px rgba(200,151,58,.55)}
+.gl-stage.done{cursor:default}
+.gl-stage.done .gl-prog{stroke-dashoffset:0}
+.gl-seal{right:14%;top:12%}
+.gl-count small{font-weight:700}
+@media (prefers-reduced-motion:reduce){.gl-smoke i,.gl-stage:not(.holding) .gl-item{animation:none}}
+.qcard{transition:width .35s ease}
+
+/* v29.1 過爐 in perspective: flat ellipse above the bowl, far half behind the incense, near half in front */
+.gl-stage{aspect-ratio:4/3;max-width:400px;border-radius:18px;background:radial-gradient(70% 60% at 50% 55%,#FFFDF7 0,#FBF4E7 60%,#F1E4CC 100%);overflow:hidden}
+.gl-stage::after{content:'';position:absolute;left:12%;right:12%;bottom:6%;height:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(120,80,40,.18),rgba(120,80,40,0));pointer-events:none}
+.gl-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.gl-back{z-index:1}.gl-front{z-index:5}
+.gl-back .gl-track{opacity:.55}
+.gl-prog{stroke-dasharray:100;stroke-dashoffset:100;stroke-width:5;transform:none}
+.gl-censer{position:absolute;z-index:3;left:25%;top:32%;width:50%}
+.gl-censer svg circle:first-of-type{opacity:.5}
+.gl-smoke{z-index:4;top:18%;left:50%}
+.gl-item{width:34px;height:46px;transition:none;z-index:6;will-change:left,top,transform}
+.gl-stage:not(.holding) .gl-item{animation:none}
+.gl-stage.holding .gl-item{filter:drop-shadow(0 0 9px rgba(255,190,80,.9))}
+.gl-item .gl-fu{font-size:18px}
+.gl-seal{z-index:7;right:8%;top:8%}
+.gl-stage.done .gl-back .gl-prog,.gl-stage.done .gl-front .gl-prog{stroke-dashoffset:0}
+
+/* v29.2 */
+/* film: spinner on the poster until it really plays; captions appear only once the picture moves */
+.vframe video{background:#FDEFD9}
+.vload{position:absolute;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none;background:rgba(253,239,217,.35);transition:opacity .25s}
+.vload .spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(163,38,27,.2);border-top-color:#A3261B;animation:vSpin .8s linear infinite}
+@keyframes vSpin{to{transform:rotate(360deg)}}
+.vmodal.started:not(.buffering) .vload{opacity:0}
+/* 聖筊 streak: success reads green */
+.streak span.on{border-color:#2E7D55;background:#2E7D55;color:#F4FFF6;box-shadow:0 0 0 3px rgba(46,125,85,.18)}
+.streak b{background:#C9DCCF}
+/* voucher footer: one wide cart button, then two equal buttons side by side */
+.v-foot{display:flex;flex-direction:column;gap:10px}
+.v-foot .v-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.v-foot .v-row.one{grid-template-columns:1fr}
+.v-foot .v-row .btn{margin:0;min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 10px;font-size:15px;line-height:1.25;white-space:normal;border-radius:10px;border:2px solid #A3261B;color:#A3261B;background:#FFFDF8}
+.v-foot .v-row .v-guolu{border-color:#1E5B57;color:#1E5B57}
+.v-foot .v-guolu{margin-top:0}
+/* typed quantities */
+.qty input.qin,.ci-q input.qin{width:3.2em;min-width:44px;height:40px;padding:0 2px;border:1.5px solid #D3C09C;border-radius:8px;background:#FFFDF8;text-align:center;font:800 17px/1 var(--sans);color:#2B2320;-moz-appearance:textfield;appearance:textfield}
+.qty input.qin::-webkit-outer-spin-button,.qty input.qin::-webkit-inner-spin-button,.ci-q input.qin::-webkit-outer-spin-button,.ci-q input.qin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qty input.qin:focus,.ci-q input.qin:focus{outline:none;border-color:#A3261B;box-shadow:0 0 0 3px rgba(163,38,27,.15)}
+.qty input.qin{font-size:16px}
+.v-foot .v-row .v-guolu{flex-direction:column;gap:2px}
+.v-foot .v-row .v-guolu small{font:700 12px/1.2 var(--sans);opacity:.8;letter-spacing:.04em}
+.v-foot .v-row .v-guolu span{font:800 15px/1.25 var(--sans)}
+.v-foot .v-row{width:100%;align-self:stretch}
+/* 跳過: quiet text button — no fill, so it doesn't compete with the dialogue box */
+.dlg .dlg-skip{background:transparent;border:1.5px solid rgba(255,248,236,.55);color:#FFF8EC;box-shadow:none;min-height:40px;padding:0 12px 0 16px;font:700 15px/1 var(--sans);letter-spacing:.04em;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.dlg .dlg-skip svg{width:15px;height:15px;opacity:.9}
+.dlg .dlg-skip:hover{border-color:rgba(255,248,236,.85);background:rgba(255,248,236,.08)}
+.dlg .dlg-skip:focus-visible{outline:2px solid #FFF8EC;outline-offset:2px}
+.dlg-hint{font-weight:500;opacity:.8}
+.v-foot .v-row.one .btn{min-height:48px}
