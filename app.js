@@ -29,6 +29,8 @@
   const TAIL = () => L.tail || [];
   const planOf = r => r.stops.concat(TAIL().filter(k => k !== 'guolu' || (r === R() && !!S.order)));   // 過爐 only appears after an amulet is bought
   const plan = () => (R() ? planOf(R()) : []);
+  // the route chooser always shows the shared 7-stop plan; 過爐 is only an extra step after buying an amulet
+  const basePlan = r => r.stops.concat(TAIL().filter(k => k !== 'guolu'));
   const isTail = k => TAIL().includes(k);
   const tailDone = k => k === 'qian' ? S.f.step >= 4 && !!S.f.stick : k === 'jieqian' ? !!S.f.taken : k === 'amulet' ? !!(S.order || S.amuletOk) : k === 'guolu' ? !!S.guolu : false;
   const stDone = k => (isTail(k) ? tailDone(k) : S.stamps.includes(k));
@@ -233,10 +235,10 @@
       <div class="rc-wrap"><button type="button" class="rc-arrow prev" data-rcgo="-1" aria-label="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="rc" id="rc">${ids.map(id => { const r = L.routes[id]; return `
         <article class="rcard" style="--rc:${r.color}" data-rid="${id}">
-          ${stampHTML({ rc: r.color, title: tx(r.name), sub: S.lang === 'en' ? r.name.zh : r.en, seal: r.glyph, sealSub: '龍山寺', art: window.LSArt.temple(L.routeArt[id]), val: planOf(r).length, unit: t('stopsUnit'), cap: tx(r.tag || r.desc) })}
+          ${stampHTML({ rc: r.color, title: tx(r.name), sub: S.lang === 'en' ? r.name.zh : r.en, seal: r.glyph, sealSub: '龍山寺', art: window.LSArt.temple(L.routeArt[id]), val: basePlan(r).length, unit: t('stopsUnit'), cap: tx(r.tag || r.desc) })}
           <p class="rc-desc">${tx(r.desc)}</p>
           <div class="rc-foot">
-            <div class="chain">${planOf(r).map(s => `<i class="${s === r.focus ? 'f' : ''} ${isTail(s) ? 'tl' : ''}" title="${isTail(s) ? tx(L.tailInfo[s].name) : tx(L.deities[s].name)}">${isTail(s) ? L.tailInfo[s].seal : L.deities[s].seal}</i>`).join('')}</div>
+            <div class="chain">${basePlan(r).map(s => `<i class="${s === r.focus ? 'f' : ''} ${isTail(s) ? 'tl' : ''}" title="${isTail(s) ? tx(L.tailInfo[s].name) : tx(L.deities[s].name)}">${isTail(s) ? L.tailInfo[s].seal : L.deities[s].seal}</i>`).join('')}</div>
             <button type="button" class="seal-btn" data-route="${id}" aria-label="${t('choose')} ${tx(r.name)}">${t('chooseSeal')}</button>
             ${offersLine(r)}
           </div>
@@ -365,7 +367,8 @@
     const head = f.step >= 4 ? `<div class="eyebrow">${routeChip()}<span>${stLabel('jieqian')}</span></div>` : `<div class="eyebrow">${routeChip()}<span>${t('stopNo', { n: stNo('qian') })} · ${tx(QS().name)} · ${f.step}/4</span></div>`;
     const verdict = (r) => r ? `<div class="verdict ${r}" id="verdict"><b>${t(r)}</b></div>` : `<div class="verdict-ph" id="verdict"></div>`;
     const faces = r => r === 'sheng' ? [1, 0] : r === 'xiao' ? [0, 0] : r === 'yin' ? [1, 1] : null;
-    const altar = r => { const fc = faces(r); return `<div class="altar throwzone ${fc ? 'landed' : 'held'}" id="altar">${ringsSVG}<div class="blocks" id="blocks">${blockEl(0, fc ? fc[0] : 1)}${blockEl(1, fc ? fc[1] : 1)}</div></div>`; };
+    // the status (籤號, 聖筊 streak, result) sits INSIDE the altar box so it is always on screen with the blocks
+    const altar = (r, top = '', bot = '') => { const fc = faces(r); return `<div class="altar throwzone ${fc ? 'landed' : 'held'}" id="altar">${ringsSVG}${top ? `<div class="alt-hud alt-top">${top}</div>` : ''}<div class="blocks" id="blocks">${blockEl(0, fc ? fc[0] : 1)}${blockEl(1, fc ? fc[1] : 1)}</div>${bot ? `<div class="alt-hud alt-bot">${bot}</div>` : ''}</div>`; };
     const shakeUI = (kind) => {
       const phone = motionLive, tube = kind === 'tube';
       const hint = tube ? 'fingerTube' : (matchMedia('(pointer: coarse)').matches ? 'fingerBlocks' : 'mouseBlocks');
@@ -378,17 +381,17 @@
     const stickTag = f.stick ? `<div class="stickno"><small>${t('stickNo')}</small><b>${f.stick}</b></div>` : '';
     let body = '', act = '';
     if (f.step === 1) {
-      body = `${altar(f.last)}${verdict(f.last)}`;
+      body = altar(f.last, '', f.last ? verdict(f.last) : '');
       act = f.last === 'sheng' ? `<button class="btn green block" data-act="f-next">${t('f3')} →</button>` : shakeUI('blocks');
     }
     if (f.step === 2) {
-      body = `<div class="altar tubezone" id="altar">${ringsSVG}${tubeSVG(f.stick)}${stickTag}</div><div class="shakes" id="shakes">${[0, 1, 2].map(i => `<span class="${i < (f.stick ? 3 : f.shakes) ? 'on' : ''}"></span>`).join('')}<small>${t('shakeN', { n: f.stick ? 3 : f.shakes })}</small></div>`;
+      body = `<div class="altar tubezone" id="altar">${ringsSVG}${tubeSVG(f.stick)}${stickTag}<div class="alt-hud alt-bot"><div class="shakes" id="shakes">${[0, 1, 2].map(i => `<span class="${i < (f.stick ? 3 : f.shakes) ? 'on' : ''}"></span>`).join('')}<small>${t('shakeN', { n: f.stick ? 3 : f.shakes })}</small></div></div></div>`;
       act = f.stick ? `<button class="btn block" data-act="f-next">${t('f4')} →</button>` : shakeUI('tube');
     }
     if (f.step === 3) {
       const dots = `<div class="streak" aria-label="${t('streak', { n: f.streak })}">${[0, 1, 2].map(i => `<span class="${i < f.streak ? 'on' : ''} ${i === f.streak - 1 && f.last === 'sheng' ? 'new' : ''}">${i < f.streak ? '聖' : i + 1}</span>`).join('<b></b>')}</div>`;
-      body = `${altar(f.last)}${stickTag ? `<div class="stick-mini">${stickTag}</div>` : ''}${dots}${verdict(f.last)}`;
-      act = f.streak >= 3 ? `<button class="btn green block" data-act="take">${t('takeIt')} →</button>`
+      body = altar(f.last, `${stickTag}${dots}`, f.last ? verdict(f.last) : '');
+      act = f.streak >= 3 ? `<button class="btn gold block" data-act="take">${t('takeIt')} →</button>`
         : (f.last && f.last !== 'sheng') ? `<button class="btn block" data-act="redraw">${t('redraw')}</button>`
         : shakeUI('blocks');
     }
@@ -618,6 +621,41 @@
   }
 
   let lastView = null, introPending = false, scanT = null;
+  /* fit-to-screen: shrink (or grow) the one flexible picture of a game screen so the important status
+     under/inside it is visible without scrolling — measured, so it works on every phone/tablet/desktop */
+  const FIT = [
+    // [flexible element, element that must stay on screen, min px, max px, mode]
+    ['.fortunev:not(.qview) .altar', null, 190, 520, 'h'],
+    ['.guoluv .gl-stage', '#glCount', 170, 400, 'w43'],
+    ['.fortunev.qview .qcard', null, 250, 440, 'qc'],
+    ['.deityv .front .fc-art', '.deityv .fliphint', 96, 300, 'h'],
+  ];
+  function fitView() {
+    if (!panel) return;
+    for (const [sel, anSel, mn, mx, mode] of FIT) {
+      const el = panel.querySelector(sel); if (!el) continue;
+      const an = (anSel && panel.querySelector(anSel)) || el;
+      const set = h => { if (mode === 'h') { el.style.setProperty('min-height', '0', 'important'); el.style.setProperty('height', h + 'px', 'important'); el.style.setProperty('--fs', Math.min(1, Math.max(.62, (h - 70) / 330)).toFixed(3)); } else { el.style.setProperty('max-width', Math.round(h * 4 / 3) + 'px', 'important'); } };
+      if (mode === 'qc') {   // the poem card keeps its proportions: scale its width so the whole front fits
+        el.style.transition = 'none'; el.style.setProperty('--qcw', mx + 'px');
+        setTimeout(() => { el.style.transition = ''; }, 60);
+        const act = panel.querySelector('.actions'), ah = act && getComputedStyle(act).position === 'sticky' ? act.getBoundingClientRect().height : 0;
+        const r = el.getBoundingClientRect(), over = r.bottom + scrollY - (innerHeight - ah - 8);
+        if (over > 0 && r.height > 0) el.style.setProperty('--qcw', Math.round(Math.max(mn, r.width * (r.height - over) / r.height)) + 'px');
+        continue;
+      }
+      set(mx);
+      const act = panel.querySelector('.actions');
+      const ah = act && getComputedStyle(act).position === 'sticky' ? act.getBoundingClientRect().height : 0;
+      const limit = innerHeight - ah - 8;
+      const bottom = an.getBoundingClientRect().bottom + scrollY;
+      const cur = el.getBoundingClientRect().height;
+      set(Math.round(Math.max(mn, Math.min(mx, cur - (bottom - limit)))));
+    }
+  }
+  let fitT = null;
+  window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitView, 120); });
+
   function render(scroll = true) {
     const v = view();
     redirected = null;
@@ -647,6 +685,7 @@
     clearTimeout(scanT);
     if (v === 'scan') { qrInto($('#fakeQr'), 'LONGSHAN-STAMP|' + nextStop()); scanT = setTimeout(scanOk, 800 + Math.random() * 400); }
     if (v === 'routes') initCarousel();
+    fitView(); requestAnimationFrame(fitView); setTimeout(fitView, 350);
     if (v === 'fortune') armFortune();
     if (v === 'guolu') armGuolu();
     if (v === 'routes' || v === 'overview') setTimeout(preloadHowto, 250);
@@ -1367,6 +1406,7 @@
       <p class="dm-h">${t('mLang')}</p>
       <div class="dm-langs">${L.langs.map(l => `<button type="button" data-lang="${l.id}" aria-pressed="${S.lang === l.id}">${l.label}</button>`).join('')}</div>
       <nav class="dm-links">
+        <a href="#home" data-close="1">${ICON.home}<span>${t('mHome')}</span></a>
         <a href="#shopall" data-close="1">${ICON.gift}<span>${t('mShop')}</span></a>
         <a href="#pay" data-close="1">${ICON.seal}<span>${t('mCart')}</span>${cartCount() ? `<em>${cartCount()}</em>` : ''}</a>
         <a href="https://www.lungshan.org.tw/" target="_blank" rel="noopener">${ICON.home}<span>${t('mSite')}</span><small>↗</small></a>

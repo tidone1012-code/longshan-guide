@@ -116,7 +116,7 @@
     // entrance / exit tags
     const tag = (x, y, txt, cls) => { const g = el('g', { class: 'p-tag ' + cls }, gLab); const w = Math.max(5, txt.length * (/[㐀-鿿]/.test(txt) ? 1.7 : .95) + 1.8); el('rect', { x: x - w / 2, y: y - 1.3, width: w, height: 2.6, rx: 1.3 }, g); const t = el('text', { x, y, 'font-size': 1.45, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g); t.textContent = txt; };
     tag(14.2, 2.6, A('entrance') + ' ↑', 'in'); tag(-14.2, 2.6, A('exit') + ' ↓', 'out');
-    const n = el('g', { class: 'p-north', transform: 'translate(-29.5 -71.5)' }, gLab);
+    const n = el('g', { class: 'p-north', transform: 'translate(-29.5 -70)' }, gLab);
     el('circle', { r: 2.3 }, n); el('path', { d: 'M0 -1.9 1 1 0 .4 -1 1z' }, n); const nt = el('text', { y: -3.3, 'font-size': 1.4, 'text-anchor': 'middle' }, n); nt.textContent = (window.__lsT ? window.__lsT('north') : '北');
   }
 

@@ -1,0 +1,161 @@
+/* =====================================================================
+   v30 UI system — a layer on top of style.css (style.css now splits at 1024px, not 760px)
+   Layouts  · phone (<600) one column, map + bottom sheet
+            · tablet (600–1023) same stacked flow, content centred ≤640px, sheet ≤760px
+            · split (≥1024) map | panel 440–560px, content centred ≤520px
+   Type     · 13 label · 15 small · 17 body · 20 heading · 26 title · 34 display  (≥1024: body 18, title 30)
+   Buttons  · primary red · secondary red outline · text link · gold only for stamping / taking the stick
+   ===================================================================== */
+:root{--fs-lab:13px;--fs-sm:15px;--fs-body:17px;--fs-h3:20px;--fs-h2:26px;--fs-disp:34px;--pad:20px;--content:640px;--r:12px;--mut:#6B5A4C}
+@media (min-width:600px){:root{--pad:32px}}
+@media (min-width:1024px){:root{--fs-body:18px;--fs-h2:30px;--pad:40px;--content:700px}}
+
+/* ---------- header ---------- */
+.top{min-height:60px;gap:10px}
+.top .hbtn{width:42px;height:42px;border-width:1.5px}
+@media (max-width:599px){
+  .top{min-height:56px;gap:6px}
+  .top .hbtn{width:40px;height:40px}
+  body:not([data-view=home]) #homeLink{display:none}
+}
+@media (min-width:1024px){.top{min-height:64px;padding-inline:20px}.top .hbtn{width:44px;height:44px}.phase b,.phase span{font-size:15px}}
+
+/* ---------- layouts ---------- */
+@media (min-width:600px) and (max-width:1023px){
+  body[data-mode=map] .panel{left:max(0px,calc(50% - 380px));right:max(0px,calc(50% - 380px))}
+  body[data-mode=screen] .panel{padding:28px var(--pad) 64px}
+  .panel>.view:not(.gatev):not(.langv){max-width:var(--content);margin-inline:auto}
+  .zoomer{right:20px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
+@media (min-width:1024px){
+  /* left column = just wide enough for the whole 2D map (2:3) + its zoom buttons; the panel gets the rest */
+  :root{--mapcol:clamp(360px,calc((100dvh - 64px) * .667 + 92px),46vw)}
+  .app{grid-template-columns:var(--mapcol) minmax(0,1fr)!important}
+  .panel{padding:32px var(--pad) 64px!important}
+  .panel>.view:not(.gatev):not(.langv){max-width:var(--content);margin-inline:auto}
+  .panel::after{display:none}
+  /* choosing a route: no map yet — the cards get the whole width */
+  body[data-view=routes] .app{grid-template-columns:minmax(0,1fr)!important}
+  body[data-view=routes] .stage{display:none!important}
+  body[data-view=routes] .panel>.view.routesv{max-width:1240px!important}
+  body[data-view=gate] .panel,body[data-view=lang] .panel{padding:0!important}
+  body[data-view=routes] .app,body[data-view=gate] .app,body[data-view=lang] .app{grid-template-columns:minmax(0,1fr)!important}
+  body[data-view=gate] .stage,body[data-view=lang] .stage{display:none!important}
+  /* all four routes side by side — no carousel on a big screen */
+  .routesv .rc-wrap{display:block}
+  .routesv .rc{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;overflow:visible!important;padding:4px 0 8px!important;scroll-snap-type:none!important}
+  .routesv .rcard{flex:none!important;width:auto!important;max-width:none!important;opacity:1!important;transform:none!important;filter:none!important}
+  .routesv .rc-arrow,.routesv .rc-nav,.routesv .rc-count{display:none!important}
+  .flip{max-width:500px}
+}
+@media (min-width:1180px){.routesv .rc{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ---------- type ---------- */
+body{font-size:var(--fs-body)}
+.view>h2,.qview>h2{font-size:var(--fs-h2)!important;line-height:1.2}
+.eyebrow{font-size:var(--fs-lab)!important;font-weight:700;letter-spacing:.06em}
+.mas-say .mas-b,.mas-compact .mas-b,.mas-say.mas-sm .mas-b{font-size:16px!important;line-height:1.6!important;padding:12px 16px!important;border-radius:16px!important}
+@media (min-width:1024px){.mas-say .mas-b,.mas-compact .mas-b{font-size:17px!important}}
+.rc-desc{font-size:var(--fs-sm)!important;line-height:1.6!important;-webkit-line-clamp:3!important}
+.muted,.note{color:var(--mut)}
+.small,small,.st-cap{font-size:max(13px,.85em)}
+.view p{max-width:62ch}
+.sh-l,.sh-l span{font-size:var(--fs-sm)!important;color:var(--ink)}
+
+/* ---------- buttons: three kinds + reward ---------- */
+.btn{min-height:52px;border-radius:var(--r)!important;font-size:17px;letter-spacing:.05em}
+@media (min-width:1024px){.btn{min-height:50px}}
+.btn.ghost,.v-foot .v-row .btn,.v-more{background:#FFFDF8!important;color:#A3261B!important;border:2px solid #A3261B!important;box-shadow:none!important}
+.btn.gold{background:#C8973A!important;color:#2B2320!important;font-weight:800;box-shadow:inset 0 0 0 3px #C8973A,inset 0 0 0 4px rgba(43,29,16,.3)!important}
+.btn.green{background:#A3261B}
+.act-sub,.textlink{min-height:44px;font-size:var(--fs-sm)!important;color:#1E5B57!important;font-weight:700}
+.actions{gap:12px}
+
+/* ---------- route cards ---------- */
+.chain i{width:28px!important;height:28px!important;font-size:14px!important}
+@media (min-width:600px) and (max-width:1023px){.rc{--cw:min(400px,60vw)}.rcard{flex-basis:min(400px,60vw)!important}.rc{padding-inline:calc((100% - min(400px,60vw)) / 2)!important}}
+
+/* ---------- route overview: plan list ---------- */
+.ov-plan{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.ov-plan li{padding:10px 12px!important;border-radius:10px!important;gap:10px!important}
+.ov-plan i{width:26px!important;height:26px!important;font-size:13px!important}
+.ov-plan b{font-size:15px!important;-webkit-line-clamp:1!important}
+@media (min-width:600px) and (max-width:1023px){.ov-plan{grid-template-columns:repeat(4,minmax(0,1fr))!important}.ov-plan b{-webkit-line-clamp:2!important}}
+
+/* ---------- deity card: one action ---------- */
+.fliphint{border:0!important;background:none!important;padding:4px 8px!important;font-size:var(--fs-sm)!important;color:#1E5B57!important;font-weight:700}
+
+/* ---------- fortune: tighter vertical rhythm ---------- */
+.fortunev .altar{min-height:clamp(240px,52vw,320px)!important}
+.qview{gap:16px}
+.shake{gap:10px;margin-top:4px}
+.streak span{width:40px!important;height:40px!important}
+
+/* ---------- shop ---------- */
+.prod{border-radius:14px!important;padding:12px!important;gap:6px!important}
+.prod .code{font:700 12px/1 var(--sans)!important;color:#1E5B57!important;background:#E6F0EB;border-radius:99px;padding:4px 8px;align-self:flex-start;letter-spacing:.06em}
+.prod .nm{font:700 16px/1.35 var(--sans)!important;color:#2B2320!important}
+.prod .pr{font-size:16px!important}
+body[data-view=shopall] .panel{padding-bottom:120px!important}
+.cartbar{border-radius:16px!important;left:max(12px,calc(50% - 320px))!important;right:max(12px,calc(50% - 320px))!important}
+@media (min-width:1024px){.cartbar{left:calc(var(--mapcol) + max(24px,(100vw - var(--mapcol) - 640px) / 2))!important;right:max(24px,calc((100vw - var(--mapcol) - 640px) / 2))!important;width:auto!important}}
+@media (min-width:1024px){body[data-view=shopall] .grid,body[data-view=shop] .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+
+/* ---------- language page ---------- */
+@media (min-width:600px){
+  .lv-grid{width:min(100%,520px)!important;gap:14px!important}
+  .lv-grid button,.lv-grid a{min-height:76px;font-size:18px}
+  .lv-logo{width:min(220px,40vw)!important;height:auto}
+}
+@media (min-width:1024px){.lv-grid{width:min(100%,600px)!important}.lv-logo{width:240px!important}}
+
+/* ---------- drawer ---------- */
+.dm-links a{min-height:52px;font-size:var(--fs-sm)}
+
+/* ===== v31 — fit the game screens on one screen; status lives inside the altar ===== */
+.altar>.alt-hud{position:absolute;left:12px;right:12px;z-index:3;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.altar>.alt-top{top:12px;display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
+.altar>.alt-top .stickno{position:static!important;justify-self:start;display:flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:10px;box-shadow:0 2px 8px rgba(80,40,10,.08)}
+.altar>.alt-top .stickno small{font-size:12px}
+.altar>.alt-top .stickno b{display:inline;font-size:24px}
+.altar>.alt-top .streak{grid-column:2;margin:0}
+.altar>.alt-bot{bottom:12px}
+.altar>.alt-bot .verdict{margin:0;padding:6px 26px;border-radius:99px;background:rgba(255,253,247,.94);border:1px solid #E6D7BE;box-shadow:0 4px 14px rgba(80,40,10,.10)}
+.altar>.alt-bot .verdict b{font-size:24px;line-height:1.25}
+.altar>.alt-bot .shakes{margin:0;padding:6px 16px;border-radius:99px;background:rgba(255,253,247,.94);border:1px solid #E6D7BE}
+.tubezone>.stickno{top:12px!important;right:12px!important}
+.fortunev .altar .blocks,.fortunev .altar .tube{scale:var(--fs,1);transition:scale .2s}
+@media (max-width:599px){
+  .altar>.alt-top{left:8px;right:8px;top:8px}
+  .altar>.alt-top .stickno{padding:4px 9px}
+  .altar>.alt-top .stickno b{font-size:20px}
+  .altar>.alt-top .streak span{width:34px!important;height:34px!important;font-size:15px}
+  .altar>.alt-top .streak b{width:12px}
+  .altar>.alt-bot .verdict b{font-size:21px}
+}
+/* a calmer, shorter header on the game screens so the altar gets the room */
+.fortunev:not(.qview)>h2,.guoluv>h2{margin-bottom:6px}
+.fortunev:not(.qview) .mas-say,.guoluv .mas-say{margin:4px 0 10px}
+@media (max-height:900px){
+  .fortunev:not(.qview) .mas-say .mas-tap,.guoluv .mas-say .mas-tap{height:96px!important}
+  .fortunev:not(.qview) .mas-say .mas-b,.guoluv .mas-say .mas-b{margin-bottom:12px}
+}
+@media (max-height:720px){
+  .fortunev:not(.qview) .mas-say .mas-tap,.guoluv .mas-say .mas-tap{height:76px!important}
+  .fortunev:not(.qview) .mas-say .mas-b,.guoluv .mas-say .mas-b{font-size:15px!important;padding:9px 14px!important}
+}
+.guoluv .gl-count{margin-top:10px}
+
+/* ===== v31 — home: one centered column (mascot peeks over the start button, resume button same width) ===== */
+.stage-home{width:min(88vw,360px)!important;gap:12px!important;bottom:clamp(20px,5vh,48px)!important}
+.stage-home .sh-row{position:relative;flex-direction:column;align-items:center;gap:0;width:100%}
+.stage-home .mas-home{margin:0 0 -18px!important;position:relative;z-index:1}
+.stage-home .mas-home .mas-tap{height:clamp(96px,13vh,124px)!important}
+.stage-home .sh-start{position:relative;z-index:2;width:100%;min-height:68px;padding:0 28px;font-size:24px;letter-spacing:.16em;border-radius:16px;justify-content:center;box-shadow:0 10px 26px rgba(90,20,10,.35),inset 0 0 0 2px rgba(255,236,200,.35)}
+.stage-home .sh-resume{width:100%;min-height:52px;display:flex!important;align-items:center;justify-content:center;font:700 17px/1.2 var(--sans);border-radius:16px;padding:0 18px;box-shadow:0 6px 16px rgba(40,20,10,.18)}
+.stage-home .sh-resume[hidden]{display:none!important}
+@media (min-width:1024px){.stage-home{width:380px!important}.stage-home .sh-start{min-height:72px;font-size:26px}}
+/* poem card front: width measured by fitView so the whole card (incl. 吉凶) fits */
+.fortunev.qview .qcard:not(.is-back){width:min(100%,var(--qcw,400px))!important}
+.altar:has(>.alt-bot) .blocks{translate:0 -22px}

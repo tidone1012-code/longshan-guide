@@ -54,6 +54,7 @@
     fingerBlocks: { zh: '筊杯已合起，手指往上滑就擲出', en: 'The blocks are held together — swipe up to throw', ja: '筊は合わさっています。上にスワイプして投げる', ko: '교배가 모아져 있어요. 위로 밀어 던져요', vi: 'Hai keo đã chụm lại — vuốt lên để gieo', th: 'ไม้ปวยประกบกันแล้ว ปัดขึ้นเพื่อโยน' },
     mouseBlocks: { zh: '按住筊杯往上拖，放開就擲出', en: 'Drag the blocks upward and let go to throw', ja: '筊を上へドラッグして離すと投げる', ko: '교배를 위로 끌었다 놓으면 던져요', vi: 'Kéo keo lên rồi thả để gieo', th: 'ลากไม้ปวยขึ้นแล้วปล่อยเพื่อโยน' },
     guoluDrag: { zh: '按住平安符，繞香爐順時針畫三圈', en: 'Hold the amulet and circle the burner clockwise 3 times', ja: 'お守りを押さえたまま、炉の周りを時計回りに3周', ko: '부적을 누른 채 향로 둘레를 시계 방향으로 세 바퀴', vi: 'Giữ lá bùa, quơ quanh lư hương theo chiều kim đồng hồ 3 vòng', th: 'กดค้างที่เครื่องราง แล้ววนรอบกระถางตามเข็มนาฬิกา 3 รอบ' },
+    mHome: { zh: '回到 3D 導覽地圖', en: 'Back to the 3D map', ja: '3D案内図に戻る', ko: '3D 안내 지도로', vi: 'Về bản đồ 3D', th: 'กลับไปแผนที่ 3D' },
     dlgTap: { zh: '點一下繼續', en: 'Tap to continue', ja: 'タップで次へ', ko: '탭하여 계속', vi: 'Chạm để tiếp tục', th: 'แตะเพื่อไปต่อ' },
     /* video */
     vSkip: { zh: '跳過', en: 'Skip', ja: 'スキップ', ko: '건너뛰기', vi: 'Bỏ qua', th: 'ข้าม' },
