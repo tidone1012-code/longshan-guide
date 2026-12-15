@@ -56,6 +56,12 @@
     guoluDrag: { zh: '按住平安符，繞香爐順時針畫三圈', en: 'Hold the amulet and circle the burner clockwise 3 times', ja: 'お守りを押さえたまま、炉の周りを時計回りに3周', ko: '부적을 누른 채 향로 둘레를 시계 방향으로 세 바퀴', vi: 'Giữ lá bùa, quơ quanh lư hương theo chiều kim đồng hồ 3 vòng', th: 'กดค้างที่เครื่องราง แล้ววนรอบกระถางตามเข็มนาฬิกา 3 รอบ' },
     mHome: { zh: '回到 3D 導覽地圖', en: 'Back to the 3D map', ja: '3D案内図に戻る', ko: '3D 안내 지도로', vi: 'Về bản đồ 3D', th: 'กลับไปแผนที่ 3D' },
     dlgTap: { zh: '點一下繼續', en: 'Tap to continue', ja: 'タップで次へ', ko: '탭하여 계속', vi: 'Chạm để tiếp tục', th: 'แตะเพื่อไปต่อ' },
+    /* keepsake card (poster when every stop is done) */
+    keepTitle: { zh: '艋舺龍山寺・參拜紀念', en: 'Bangka Lungshan Temple · Visit keepsake', ja: '艋舺龍山寺・参拝記念', ko: '맹갑 룽산사 · 참배 기념', vi: 'Chùa Long Sơn Manh Giáp · Kỷ niệm viếng chùa', th: 'วัดหลงซานเมิ่งเจี่ย · ที่ระลึกการไหว้' },
+    keepStops: { zh: '完成 {n} 站', en: '{n} stops completed', ja: '{n}か所 達成', ko: '{n}곳 완료', vi: 'Hoàn thành {n} trạm', th: 'ครบ {n} จุด' },
+    keepSave: { zh: '儲存紀念卡', en: 'Save keepsake card', ja: '記念カードを保存', ko: '기념 카드 저장', vi: 'Lưu thẻ kỷ niệm', th: 'บันทึกการ์ดที่ระลึก' },
+    keepHold: { zh: '長按圖片即可儲存', en: 'Press and hold the picture to save it', ja: '画像を長押しで保存', ko: '이미지를 길게 눌러 저장', vi: 'Nhấn giữ ảnh để lưu', th: 'กดค้างที่รูปเพื่อบันทึก' },
+    keepLock: { zh: '集滿 {n} 站，就能解鎖紀念卡', en: 'Collect all {n} stamps to unlock the keepsake card', ja: '{n}か所すべて集めると記念カードが開きます', ko: '{n}곳을 모두 모으면 기념 카드가 열려요', vi: 'Đủ {n} trạm sẽ mở khóa thẻ kỷ niệm', th: 'สะสมครบ {n} จุดเพื่อปลดล็อกการ์ดที่ระลึก' },
     /* video */
     vSkip: { zh: '跳過', en: 'Skip', ja: 'スキップ', ko: '건너뛰기', vi: 'Bỏ qua', th: 'ข้าม' },
     vReplay: { zh: '再看一次', en: 'Watch again', ja: 'もう一度', ko: '다시 보기', vi: 'Xem lại', th: 'ดูอีกครั้ง' },
@@ -69,7 +75,7 @@
   /* ---------- how-to-pray video: localized text laid over the English captions ---------- */
   const T6 = (zh, en, ja, ko, vi, th) => ({ zh, en, ja, ko, vi, th });
   L.howto = {
-    src: 'v/howto.mp4', poster: 'v/poster.jpg', music: 'v/howto_music.mp3', target: 60,
+    src: 'v/howto.mp4?v=2', poster: 'v/poster.jpg?v=2', music: 'v/howto_music.mp3', target: 60, dur: 93.46, introEnd: 4.1, outroStart: 89.1,
     title: T6('參拜教學', 'How to Pray', '参拝ガイド', '참배 안내', 'Cách bái lễ', 'วิธีไหว้'),
     steps: T6('5 個步驟', '5 steps', '5ステップ', '5단계', '5 bước', '5 ขั้นตอน'),
     thanks: T6('感謝參拜！', 'Thank you!', 'ありがとう！', '감사합니다!', 'Cảm ơn bạn!', 'ขอบคุณ!'),
@@ -85,27 +91,27 @@
     ],
     /* [from, to, step, caption, route-specific line (optional)] — times in seconds */
     cues: [
-      [4.5, 11.5, 1, T6('從右手邊的龍門進入', 'Enter through the Dragon Gate on the right', '右手の龍門から入る', '오른쪽 용문으로 들어가요', 'Vào bằng Long Môn bên phải', 'เข้าทางประตูมังกรด้านขวา')],
-      [11.5, 16.4, 1, T6('在洗果台清洗供品', 'Rinse your offerings', '洗果台で供物を洗う', '세과대에서 공양물을 씻어요', 'Rửa lễ vật ở bồn rửa', 'ล้างของไหว้ที่อ่างล้าง'), 'offers'],
-      [16.4, 19.6, 1, T6('拿一個供盤，擺好供品', 'Take a tray and set your offerings on it', '供え盆に供物を並べる', '쟁반에 공양물을 올려요', 'Lấy khay, bày lễ vật lên', 'หยิบถาดแล้ววางของไหว้')],
-      [19.6, 22.5, 1, T6('從龍門走進廟裡', 'Now go in through the Dragon Gate', '龍門をくぐって境内へ', '용문을 지나 안으로', 'Đi vào qua Long Môn', 'เดินเข้าทางประตูมังกร')],
-      [22.5, 27.6, 2, T6('雙手合十，靜下心來', 'Palms together, calm your mind', '手を合わせ、心を静める', '두 손을 모으고 마음을 가라앉혀요', 'Chắp tay, tĩnh tâm', 'พนมมือ ทำใจให้สงบ')],
-      [27.6, 34.5, 2, T6('向神明說姓名、生日、住址和心願', 'Tell the deity your name, birthday, address and wish', '名前・誕生日・住所と願いを伝える', '이름·생일·주소와 소원을 아뢰요', 'Thưa tên, ngày sinh, địa chỉ và mong ước', 'บอกชื่อ วันเกิด ที่อยู่ และคำขอ'), 'wish'],
-      [34.5, 39.6, 3, T6('第一位：觀世音菩薩', 'First: Guanyin', 'まず観世音菩薩', '먼저 관세음보살', 'Đầu tiên: Quan Âm', 'องค์แรก: กวนอิม')],
-      [39.6, 43.5, 3, T6('再拜文殊菩薩', 'Then: Manjushri', '次に文殊菩薩', '이어서 문수보살', 'Tiếp: Văn Thù Bồ Tát', 'ต่อด้วย: พระมัญชุศรี'), 'manju'],
-      [43.5, 47.2, 3, T6('再拜普賢菩薩', 'Then: Samantabhadra', '次に普賢菩薩', '이어서 보현보살', 'Tiếp: Phổ Hiền Bồ Tát', 'ต่อด้วย: พระสมันตภัทร')],
-      [47.2, 50.1, 3, T6('轉身向外', 'Turn around', '振り返る', '뒤로 돌아요', 'Quay người ra ngoài', 'หันหลังกลับ')],
-      [50.1, 55.2, 3, T6('面向天空，拜天公', 'Face the sky, pray to Tiangong', '天に向かい天公を拝む', '하늘을 향해 천공께', 'Hướng lên trời, lạy Thiên Công', 'หันสู่ฟ้า ไหว้เทียนกง')],
-      [55.2, 59.4, 3, T6('到後殿，依序參拜', 'Rear Hall, in order', '後殿を順に参拝', '후전을 순서대로', 'Hậu điện, lễ theo thứ tự', 'วิหารหลัง ไหว้ตามลำดับ'), 'main'],
-      [59.4, 66.9, 3, T6('華佗廳 → 太歲廳', 'Hua Tuo Hall → Taisui Hall', '華佗庁 → 太歳庁', '화타청 → 태세청', 'Sảnh Hoa Đà → Sảnh Thái Tuế', 'ห้องฮัวโต๋ → ห้องไท่ส่วย')],
-      [66.9, 71.2, 3, T6('有特別的心願？繞完一圈再細說', 'Special prayer? Do it after the circuit', '特別な願いは一巡してから', '특별한 소원은 한 바퀴 돈 뒤에', 'Có điều cầu riêng? Lễ hết một vòng rồi thưa kỹ', 'มีคำขอพิเศษ? ไหว้ครบรอบก่อน'), 'special'],
-      [71.2, 75.6, 4, T6('請了紅線或香火袋？', 'Red thread or incense bag?', '赤い糸や香火袋を受けたら', '붉은 실이나 향화대를 받았다면', 'Xin chỉ đỏ hay túi hương?', 'ได้ด้ายแดงหรือถุงหอม?'), 'item'],
-      [75.6, 79.2, 4, T6('先向神明稟告', 'Tell the deity your request', 'まず神様に報告', '먼저 신께 아뢰요', 'Thưa với thần trước', 'บอกเทพเจ้าก่อน')],
-      [79.2, 82.4, 4, T6('拿到觀音爐上方', 'Hold it above the Guanyin censer', '観音炉の上にかざす', '관음로 위로 들어요', 'Cầm lên phía trên lư Quan Âm', 'ยกขึ้นเหนือกระถางกวนอิม')],
-      [82.4, 92.2, 4, T6('順時針繞三圈', 'Circle clockwise × 3', '時計回りに三周', '시계 방향으로 세 바퀴', 'Quơ thuận chiều × 3 vòng', 'วนตามเข็มนาฬิกา × 3')],
-      [92.2, 95.9, 5, T6('由左側的虎門離開', 'Exit through the Tiger Gate', '左の虎門から出る', '왼쪽 호문으로 나가요', 'Ra bằng Hổ Môn bên trái', 'ออกทางประตูเสือด้านซ้าย')],
-      [95.9, 101.4, 5, T6('把煩惱留下', 'Leave misfortune behind', '厄はここに置いて', '액운은 두고 가요', 'Để lại điều xui', 'ทิ้งเรื่องร้ายไว้')],
-      [101.4, 107.2, 5, T6('把好運帶回家', 'Take good fortune home', '福を持ち帰る', '복을 가지고 가요', 'Mang may mắn về nhà', 'พาโชคดีกลับบ้าน')]
+      [4.1, 9.8, 1, T6('從右手邊的龍門進入', 'Enter through the Dragon Gate on the right', '右手の龍門から入る', '오른쪽 용문으로 들어가요', 'Vào bằng Long Môn bên phải', 'เข้าทางประตูมังกรด้านขวา')],
+      [9.8, 13.6, 1, T6('在洗果台清洗供品', 'Rinse your offerings', '洗果台で供物を洗う', '세과대에서 공양물을 씻어요', 'Rửa lễ vật ở bồn rửa', 'ล้างของไหว้ที่อ่างล้าง'), 'offers'],
+      [13.6, 16.4, 1, T6('拿一個供盤，擺好供品', 'Take a tray and set your offerings on it', '供え盆に供物を並べる', '쟁반에 공양물을 올려요', 'Lấy khay, bày lễ vật lên', 'หยิบถาดแล้ววางของไหว้')],
+      [16.4, 18.9, 1, T6('從龍門走進廟裡', 'Now go in through the Dragon Gate', '龍門をくぐって境内へ', '용문을 지나 안으로', 'Đi vào qua Long Môn', 'เดินเข้าทางประตูมังกร')],
+      [18.9, 23.1, 2, T6('雙手合十，靜下心來', 'Palms together, calm your mind', '手を合わせ、心を静める', '두 손을 모으고 마음을 가라앉혀요', 'Chắp tay, tĩnh tâm', 'พนมมือ ทำใจให้สงบ')],
+      [23.1, 28.9, 2, T6('向神明說姓名、生日、住址和心願', 'Tell the deity your name, birthday, address and wish', '名前・誕生日・住所と願いを伝える', '이름·생일·주소와 소원을 아뢰요', 'Thưa tên, ngày sinh, địa chỉ và mong ước', 'บอกชื่อ วันเกิด ที่อยู่ และคำขอ'), 'wish'],
+      [28.9, 33.1, 3, T6('第一位：觀世音菩薩', 'First: Guanyin', 'まず観世音菩薩', '먼저 관세음보살', 'Đầu tiên: Quan Âm', 'องค์แรก: กวนอิม')],
+      [33.1, 36.25, 3, T6('再拜文殊菩薩', 'Then: Manjushri', '次に文殊菩薩', '이어서 문수보살', 'Tiếp: Văn Thù Bồ Tát', 'ต่อด้วย: พระมัญชุศรี'), 'manju'],
+      [36.25, 39.4, 3, T6('再拜普賢菩薩', 'Then: Samantabhadra', '次に普賢菩薩', '이어서 보현보살', 'Tiếp: Phổ Hiền Bồ Tát', 'ต่อด้วย: พระสมันตภัทร')],
+      [39.4, 41.9, 3, T6('轉身向外', 'Turn around', '振り返る', '뒤로 돌아요', 'Quay người ra ngoài', 'หันหลังกลับ')],
+      [41.9, 45.75, 3, T6('面向天空，拜天公', 'Face the sky, pray to Tiangong', '天に向かい天公を拝む', '하늘을 향해 천공께', 'Hướng lên trời, lạy Thiên Công', 'หันสู่ฟ้า ไหว้เทียนกง')],
+      [45.75, 49.6, 3, T6('到後殿，依序參拜', 'Rear Hall, in order', '後殿を順に参拝', '후전을 순서대로', 'Hậu điện, lễ theo thứ tự', 'วิหารหลัง ไหว้ตามลำดับ'), 'main'],
+      [49.6, 55.75, 3, T6('華佗廳 → 太歲廳', 'Hua Tuo Hall → Taisui Hall', '華佗庁 → 太歳庁', '화타청 → 태세청', 'Sảnh Hoa Đà → Sảnh Thái Tuế', 'ห้องฮัวโต๋ → ห้องไท่ส่วย')],
+      [55.75, 59.4, 3, T6('有特別的心願？繞完一圈再細說', 'Special prayer? Do it after the circuit', '特別な願いは一巡してから', '특별한 소원은 한 바퀴 돈 뒤에', 'Có điều cầu riêng? Lễ hết một vòng rồi thưa kỹ', 'มีคำขอพิเศษ? ไหว้ครบรอบก่อน'), 'special'],
+      [59.4, 63.0, 4, T6('請了紅線或香火袋？', 'Red thread or incense bag?', '赤い糸や香火袋を受けたら', '붉은 실이나 향화대를 받았다면', 'Xin chỉ đỏ hay túi hương?', 'ได้ด้ายแดงหรือถุงหอม?'), 'item'],
+      [63.0, 65.9, 4, T6('先向神明稟告', 'Tell the deity your request', 'まず神様に報告', '먼저 신께 아뢰요', 'Thưa với thần trước', 'บอกเทพเจ้าก่อน')],
+      [65.9, 68.75, 4, T6('拿到觀音爐上方', 'Hold it above the Guanyin censer', '観音炉の上にかざす', '관음로 위로 들어요', 'Cầm lên phía trên lư Quan Âm', 'ยกขึ้นเหนือกระถางกวนอิม')],
+      [68.75, 76.9, 4, T6('順時針繞三圈', 'Circle clockwise × 3', '時計回りに三周', '시계 방향으로 세 바퀴', 'Quơ thuận chiều × 3 vòng', 'วนตามเข็มนาฬิกา × 3')],
+      [76.9, 80.0, 5, T6('由左側的虎門離開', 'Exit through the Tiger Gate', '左の虎門から出る', '왼쪽 호문으로 나가요', 'Ra bằng Hổ Môn bên trái', 'ออกทางประตูเสือด้านซ้าย')],
+      [80.0, 84.5, 5, T6('把煩惱留下', 'Leave misfortune behind', '厄はここに置いて', '액운은 두고 가요', 'Để lại điều xui', 'ทิ้งเรื่องร้ายไว้')],
+      [84.5, 89.1, 5, T6('把好運帶回家', 'Take good fortune home', '福を持ち帰る', '복을 가지고 가요', 'Mang may mắn về nhà', 'พาโชคดีกลับบ้าน')]
     ],
     /* route-specific second lines */
     extra: {

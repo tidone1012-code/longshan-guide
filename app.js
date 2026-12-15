@@ -28,6 +28,7 @@
   /* v28: every route = its stamped stops + the shared ending 求籤 → 解籤 → 平安符 → 觀音爐過爐 */
   const TAIL = () => L.tail || [];
   const planOf = r => r.stops.concat(TAIL().filter(k => k !== 'guolu' || (r === R() && !!S.order)));   // 過爐 only appears after an amulet is bought
+  const vBlob = {};   // howto film + music downloaded as blobs (see warmHowto)
   const plan = () => (R() ? planOf(R()) : []);
   // the route chooser always shows the shared 7-stop plan; 過爐 is only an extra step after buying an amulet
   const basePlan = r => r.stops.concat(TAIL().filter(k => k !== 'guolu'));
@@ -562,11 +563,31 @@
     const date = S.date || new Date().toISOString().slice(0, 10);
     const p = poem(), n = st.filter(stDone).length;
     const fortune = p && S.f.step >= 4 ? `${tx(QS().name)} · ${t('poemTitle', { n: S.f.stick })} · ${tx(p.lv)}` : t('notYet');
+    if (R() && st.length && n === st.length) {   // whole journey done → the poster keepsake card
+      const d = date.replace(/-/g, '.');
+      return `
+    <div class="view cardv keepv" style="--rc:${r.color}">
+      <h2>${t('cardTitle')}</h2>
+      <figure class="kp-card" id="kpCard">
+        <img src="v/keepsake.jpg" alt="${t('keepTitle')}" width="1240" height="1748" decoding="async">
+        <figcaption class="kp-foot">
+          <span class="kp-seal">${r.glyph}</span>
+          <span class="kp-txt"><b>${t('keepTitle')}</b><small>${d} · ${tx(r.name)} · ${t('keepStops', { n: st.length })}</small>${p && S.f.step >= 4 ? `<small>${fortune}</small>` : ''}</span>
+        </figcaption>
+      </figure>
+      <div class="k-stamps" style="--rc:${r.color}">${st.map(id => `<span class="rseal on"><i>${stSeal(id)}</i></span>`).join('')}</div>
+      ${mas('cheer', t('masCard'), 'mas-say')}
+      <section class="box redeem"><h3>${t('cardRedeem')}</h3><div class="qrbox" id="cardQr"></div><p class="note">${t('exitTiger')}</p></section>
+      <div class="kp-home">${subLink('#home', t('backHome'), ICON.home)}</div>
+      ${actions(`<button type="button" class="btn gold block kp-save" data-act="saveKeep">${ICON.gift}${t('keepSave')}</button>`)}
+    </div>`;
+    }
     return `
     <div class="view cardv">
       <h2>${t('cardTitle')}</h2>
       ${stampHTML({ rc: r.color, cls: 'keepsake', title: t('templeName'), sub: S.lang === 'zh' ? 'Bangka Lungshan Temple' : '艋舺龍山寺', seal: r.glyph, sealSub: r.name.zh, art: window.LSArt.temple('hall'), val: st.length ? `${n}<em>/${st.length}</em>` : '—', unit: t('stampsGot'), cap: `${t('cardDate')} ${date}` })}
       ${st.length ? `<div class="k-stamps${st.length > 9 ? ' many' : ''}" style="--rc:${r.color}">${st.map(id => `<span class="rseal ${stDone(id) ? 'on' : ''}">${stDone(id) ? `<i>${stSeal(id)}</i>` : ''}</span>`).join('')}</div>` : ''}
+      ${R() && st.length && n < st.length ? `<p class="kp-lock">🔒 ${t('keepLock', { n: st.length })}</p>` : ''}
       <div class="k-info"><div><small>${t('cardRoute')}</small><b>${tx(r.name)}</b></div><div><small>${t('cardFortune')}</small><b>${fortune}</b></div></div>
       ${mas('cheer', t('masCard'), 'mas-say')}
       <section class="box redeem"><h3>${t('cardRedeem')}</h3><div class="qrbox" id="cardQr"></div><p class="note">${t('exitTiger')}</p></section>
@@ -628,6 +649,7 @@
     ['.fortunev:not(.qview) .altar', null, 190, 520, 'h'],
     ['.guoluv .gl-stage', '#glCount', 170, 400, 'w43'],
     ['.fortunev.qview .qcard', null, 250, 440, 'qc'],
+    ['.keepv .kp-card', null, 230, 420, 'qc'],
     ['.deityv .front .fc-art', '.deityv .fliphint', 96, 300, 'h'],
   ];
   function fitView() {
@@ -641,7 +663,14 @@
         setTimeout(() => { el.style.transition = ''; }, 60);
         const act = panel.querySelector('.actions'), ah = act && getComputedStyle(act).position === 'sticky' ? act.getBoundingClientRect().height : 0;
         const r = el.getBoundingClientRect(), over = r.bottom + scrollY - (innerHeight - ah - 8);
-        if (over > 0 && r.height > 0) el.style.setProperty('--qcw', Math.round(Math.max(mn, r.width * (r.height - over) / r.height)) + 'px');
+        if (over > 0 && r.height > 0) {
+          el.style.setProperty('--qcw', Math.round(Math.max(mn, r.width * (r.height - over) / r.height)) + 'px');
+          for (let k = 0; k < 3; k++) {   // text under a picture can wrap when narrower: settle in a few steps
+            const r2 = el.getBoundingClientRect(), o2 = r2.bottom + scrollY - (innerHeight - ah - 8);
+            if (o2 <= 1 || r2.width <= mn) break;
+            el.style.setProperty('--qcw', Math.round(Math.max(mn, r2.width * (r2.height - o2) / r2.height)) + 'px');
+          }
+        }
         continue;
       }
       set(mx);
@@ -689,6 +718,8 @@
     if (v === 'fortune') armFortune();
     if (v === 'guolu') armGuolu();
     if (v === 'routes' || v === 'overview') setTimeout(preloadHowto, 250);
+    else if (!vBlob.started) setTimeout(warmHowto, 2500);
+    if (['reading', 'shop', 'order', 'guolu'].includes(v) && !vBlob.keep) { vBlob.keep = new Image(); vBlob.keep.src = 'v/keepsake.jpg'; }   // start the quiet download early, from the first screens
     if (v === 'deity') armFlip();
     if (v !== 'home') document.body.classList.remove('intro-wait');
     bgmApply(); drawMusicBtn();
@@ -1181,6 +1212,7 @@
     if (a === 'qflip') { const c = $('#qcard'); if (c && c._flip) c._flip(1); return; }
     if (a === 'readDone') { S.f.taken = true; save(); location.hash = '#shop'; }
     if (a === 'howto') openHowto();
+    if (a === 'saveKeep') saveKeep(b);
     if (a === 'placeOrder') {
       const lines = cartLines(); if (!lines.length) return;
       S.order = { no: 'LS' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + String(1000 + rand(9000)), amount: cartTotal(), paid: payChoice !== 'cash', method: payChoice, lines: lines.map(l => ({ code: l.p.code, q: l.q, sum: l.sum })) };
@@ -1273,16 +1305,71 @@
   /* ---------- how-to-pray video (after choosing a route): the English captions are covered with the visitor's language + route tips ---------- */
   let vEl = null, vPre = null, mPre = null;
   /* warm the film and its music while the visitor is still choosing a route, so it starts at once after 選 */
+  /* the film (≈1.6 MB) and its music are downloaded whole, early and quietly, and played from memory —
+     phones (iOS especially) ignore preload, so streaming made the film stall for a few seconds after 選 */
+  function warmHowto() {
+    const H = L.howto; if (!H || vBlob.started) return; vBlob.started = true;
+    const get = (u, k) => fetch(u).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { vBlob[k] = URL.createObjectURL(b); return vBlob[k]; }).catch(() => null);
+    vBlob.v = get(H.src, 'vu').then(u => { if (u && vPre && !vPre._inUse) { vPre.src = u; try { vPre.load(); } catch (_) {} } return u; });
+    vBlob.m = get(H.music, 'mu').then(u => { if (u && mPre && !mPre._inUse) { mPre.src = u; try { mPre.load(); } catch (_) {} } return u; });
+    const img = new Image(); img.src = H.poster;
+  }
   function preloadHowto() {
     const H = L.howto; if (!H || vPre) return;
+    warmHowto();
     vPre = document.createElement('video');
-    Object.assign(vPre, { muted: true, playsInline: true, preload: 'auto', src: H.src, poster: H.poster });
+    Object.assign(vPre, { muted: true, playsInline: true, preload: 'auto', src: vBlob.vu || H.src, poster: H.poster });
     vPre.setAttribute('playsinline', ''); vPre.setAttribute('webkit-playsinline', ''); vPre.setAttribute('muted', '');
     vPre.id = 'vVid'; vPre.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
     document.body.appendChild(vPre); try { vPre.load(); } catch (_) {}
-    mPre = new Audio(H.music); mPre.preload = 'auto';
-    const img = new Image(); img.src = H.poster;
+    mPre = new Audio(vBlob.mu || H.music); mPre.preload = 'auto';
   }
+  /* keepsake card → one picture (poster + date strip) the visitor can keep */
+  async function saveKeep(btn) {
+    const img = $('#kpCard img'), cap = $('#kpCard .kp-foot'); if (!img || !cap) return;
+    if (btn) btn.disabled = true;
+    try { if (!img.complete) await img.decode(); } catch (_) {}
+    try { await document.fonts.ready; } catch (_) {}
+    const W = 1240, IH = Math.round(W * img.naturalHeight / img.naturalWidth) || 1748, FH = 250;
+    const c = document.createElement('canvas'); c.width = W; c.height = IH + FH;
+    const g = c.getContext('2d'), cs = getComputedStyle(document.body);
+    const serif = cs.getPropertyValue('--serif') || 'serif', sans = cs.getPropertyValue('--sans') || 'sans-serif';
+    const lines = [...cap.querySelectorAll('b,small')].map(e => e.textContent.trim()).filter(Boolean);
+    try { await Promise.all([document.fonts.load(`700 46px ${serif}`, lines[0] || 'A'), document.fonts.load(`500 30px ${sans}`, lines.slice(1).join(' ') || 'A'), document.fonts.load(`900 64px ${serif}`, (R() || L.routes.all).glyph)]); } catch (_) {}
+    g.fillStyle = '#FFFAF0'; g.fillRect(0, 0, W, IH + FH);
+    g.drawImage(img, 0, 0, W, IH);
+    g.strokeStyle = 'rgba(163,38,27,.28)'; g.lineWidth = 2; g.setLineDash([10, 8]);
+    g.beginPath(); g.moveTo(70, IH + 26); g.lineTo(W - 70, IH + 26); g.stroke(); g.setLineDash([]);
+    const col = (R() || L.routes.all).color, cy = IH + 26 + (FH - 26) / 2;
+    g.fillStyle = col; g.beginPath(); g.arc(160, cy, 64, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; g.beginPath(); g.arc(160, cy, 54, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#fff'; g.font = `900 64px ${serif}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((R() || L.routes.all).glyph, 160, cy + 3);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    const fit = (txt, font, max) => { let sz = parseInt(font.match(/(\d+)px/)[1], 10); g.font = font; while (g.measureText(txt).width > max && sz > 18) { sz -= 2; g.font = font.replace(/\d+px/, sz + 'px'); } };
+    const x = 262, maxW = W - x - 70;
+    let y = cy - (lines.length > 2 ? 46 : 22);
+    lines.forEach((tx2, i) => {
+      if (i === 0) { fit(tx2, `700 46px ${serif}`, maxW); g.fillStyle = '#2E2420'; }
+      else { fit(tx2, `500 30px ${sans}`, maxW); g.fillStyle = i === 1 ? '#6B5A4C' : '#8A5A1E'; }
+      g.fillText(tx2, x, y); y += i === 0 ? 52 : 42;
+    });
+    const name = `longshan-keepsake-${(S.date || new Date().toISOString().slice(0, 10)).replace(/-/g, '')}.jpg`;
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .9));
+    if (btn) btn.disabled = false;
+    if (!blob) return;
+    const file = new File([blob], name, { type: 'image/jpeg' });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: t('keepTitle') }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const url = URL.createObjectURL(blob);
+    if (matchMedia('(pointer:coarse)').matches) {   // phones without share: show it big, press-and-hold saves it
+      const m = document.createElement('div'); m.className = 'kp-modal';
+      m.innerHTML = `<img src="${url}" alt="${t('keepTitle')}"><p>${t('keepHold')}</p><button type="button" class="hbtn" aria-label="${t('close')}">×</button>`;
+      m.addEventListener('click', e => { if (e.target.tagName !== 'IMG') m.remove(); });
+      document.body.appendChild(m); return;
+    }
+    const a2 = document.createElement('a'); a2.href = url; a2.download = name; document.body.appendChild(a2); a2.click(); a2.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
   function openHowto() {
     const H = L.howto; if (!H) return;
     closeHowto(true); audio();
@@ -1295,8 +1382,8 @@
       const ex = H.extra[key]; return ex ? tr(ex[rid]) : '';
     };
     const chip = r ? `<span class="vo-chip" style="--rc:${r.color}"><i>${r.glyph}</i>${fill(tr(H.route), { r: tx(r.name) })}</span>` : '';
-    /* pacing: the 112 s film plays in about a minute — faster where the picture just moves, never so fast that a caption shows for less than ~2.3 s */
-    const segs = [[0, H.cues[0][0], 2.4]].concat(H.cues.map(c => [c[0], c[1], null]), [[H.cues[H.cues.length - 1][1], 112.1, 3]]);
+    /* pacing: the film plays in about a minute — faster where the picture just moves, never so fast that a caption shows for less than ~2.3 s */
+    const segs = [[0, H.cues[0][0], 2.4]].concat(H.cues.map(c => [c[0], c[1], null]), [[H.cues[H.cues.length - 1][1], (H.dur || 112.1) + .1, 3]]);
     const realOf = (d, k, fix) => fix != null ? fix : Math.max(d / k, Math.min(d, 2.3), d / 2.5);
     let lo = 1, hi = 4; for (let i = 0; i < 40; i++) { const k = (lo + hi) / 2, tot = segs.reduce((a, g) => a + realOf(g[1] - g[0], k, g[2]), 0); if (tot > (H.target || 60)) lo = k; else hi = k; }
     segs.forEach(g => { g[3] = realOf(g[1] - g[0], hi, g[2]); g[4] = Math.min(2.5, (g[1] - g[0]) / g[3]); });
@@ -1304,7 +1391,7 @@
     const realAt = tm => segs.reduce((a, g) => a + (tm >= g[1] ? g[3] : tm > g[0] ? (tm - g[0]) / g[4] : 0), 0);
     const realTotal = segs.reduce((a, g) => a + g[3], 0);
     preloadHowto();
-    const music = mPre || new Audio(H.music); mPre = null; music.preload = 'auto'; music.volume = 0.6; try { music.currentTime = 0; } catch (_) {}
+    const music = mPre || new Audio(vBlob.mu || H.music); mPre = null; music._inUse = true; music.preload = 'auto'; music.volume = 0.6; try { music.currentTime = 0; } catch (_) {}
     const musicOn = () => S.music !== false;
     const wrap = document.createElement('div');
     wrap.className = 'vmodal'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', tr(H.title));
@@ -1326,7 +1413,7 @@
           <button type="button" class="vskip" data-v="close">${t('vSkip')} ›</button></div>
       </div>`;
     document.body.appendChild(wrap); document.body.classList.add('vopen'); vEl = wrap;
-    const vid = vPre; vPre = null;   // reuse the element that has been buffering since the route list opened
+    const vid = vPre; vPre = null; vid._inUse = true;   // reuse the element that has been buffering since the route list opened
     vid.removeAttribute('style'); vid.autoplay = true; vid.poster = H.poster;
     wrap.querySelector('.vslot').replaceWith(vid);
     const fillEl = wrap.querySelector('#vFill');
@@ -1337,10 +1424,10 @@
     vid.addEventListener('playing', () => wrap.classList.remove('buffering'));
     let last = '';
     const sync = () => {
-      const tm = vid.currentTime || 0, dur = vid.duration || 112;
+      const tm = vid.currentTime || 0;
       fillEl.style.width = (realAt(tm) / realTotal * 100).toFixed(2) + '%';
       const sg = segAt(tm); if (Math.abs(vid.playbackRate - sg[4]) > .01) vid.playbackRate = sg[4];
-      const phase = tm < 4.5 ? 'intro' : tm >= 107.2 ? 'outro' : 'mid';
+      const phase = tm < (H.introEnd ?? 4.5) ? 'intro' : tm >= (H.outroStart ?? 107.2) ? 'outro' : 'mid';
       const cue = H.cues.find(c => tm >= c[0] && tm < c[1]) || H.cues.filter(c => c[0] <= tm).pop() || H.cues[0];
       const key = phase + '|' + cue[0];
       if (key !== last) {
