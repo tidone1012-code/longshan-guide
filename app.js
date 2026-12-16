@@ -138,10 +138,10 @@
     S.tips = S.tips || {}; if (S.tips.fortune) return;
     S.tips.fortune = 1; save();
     const phone = matchMedia('(pointer: coarse)').matches;
-    const body = phone
-      ? `<p class="gd-shake">📱</p><p class="gd-how gd-how-big">${t('tipShake')}</p><p class="gd-how">${t('tipShakeAlt')}</p>`
-      : `<p class="gd-shake">🖱️</p><p class="gd-how gd-how-big">${t('mouseBlocks')}</p><p class="gd-how">${t('fingerTube')}</p>`;
-    guideTalk(`<p class="gd-h">${t('tipShakeT')}</p>${body}`, 9);
+    const msg = phone
+      ? `<div class="gd-one"><i>📱</i><b>${t('tipShakeT')}</b></div>`
+      : `<div class="gd-one"><i class="mo">🖱️</i><b>${t('mouseBlocks')}</b></div>`;
+    guideTalk(msg, 9);
   }
   /* 小龍 button (right side): tap to hear again what to do at this step */
   const GD_VIEWS = ['map', 'scan', 'deity', 'done', 'toqian'];
