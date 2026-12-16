@@ -1057,19 +1057,22 @@
     if (motionState !== 'need' || motionAsked || framed) return;
     if (!['done', 'toqian', 'fortune'].includes(view())) return;
     motionAsked = true;
-    try { DeviceMotionEvent.requestPermission().then(r => { motionState = r === 'granted' ? 'on' : 'none'; }).catch(() => { motionState = 'none'; }); } catch (_) { motionState = 'none'; }
+    let p; try { p = DeviceMotionEvent.requestPermission(); } catch (_) { motionAsked = false; return; }
+    // 'granted' → shaking works; refused → fingers still work; an error (asked outside a tap) → ask again on the next tap
+    Promise.resolve(p).then(r => { motionState = r === 'granted' ? 'on' : 'none'; }).catch(() => { motionAsked = false; });
   };
-  ['touchend', 'click'].forEach(ev => document.addEventListener(ev, askMotion, true));
-  let lastShake = 0, tilt = { x: 0, y: 0 };
+  ['click', 'touchend'].forEach(ev => document.addEventListener(ev, askMotion, true));
+  let lastShake = 0, tilt = { x: 0, y: 0 }, prevG = null;
   window.addEventListener('devicemotion', e => {
-    const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
-    const lin = e.acceleration && e.acceleration.x != null ? e.acceleration : null;
-    if (a.x == null && (!lin || lin.x == null)) return;
+    const g = e.accelerationIncludingGravity, lin = e.acceleration && e.acceleration.x != null ? e.acceleration : null;
+    if ((!g || g.x == null) && !lin) return;
     if (!motionLive) { motionLive = true; if (view() === 'fortune') render(false); }
-    const mag = lin ? Math.hypot(lin.x, lin.y, lin.z) : Math.abs(Math.hypot(a.x, a.y, a.z) - 9.81);
+    // a shake/flick = strong linear acceleration OR a sudden jump in the raw reading (works on phones that only give one of them)
+    let mag = lin ? Math.hypot(lin.x || 0, lin.y || 0, lin.z || 0) : 0, jump = 0;
+    if (g && g.x != null) { if (prevG) jump = Math.hypot(g.x - prevG.x, g.y - prevG.y, (g.z || 0) - (prevG.z || 0)); prevG = { x: g.x, y: g.y, z: g.z || 0 }; if (!lin) mag = Math.abs(Math.hypot(g.x, g.y, g.z || 0) - 9.81); }
     tilt.x = tilt.x * 0.8 + (lin ? lin.x : 0) * 0.2; tilt.y = tilt.y * 0.8 + (lin ? lin.y : 0) * 0.2;
     if (view() !== 'fortune') return;
-    if (mag > 13 && performance.now() - lastShake > 450) { lastShake = performance.now(); onShake(); }
+    if ((mag > 10 || jump > 9) && performance.now() - lastShake > 500) { lastShake = performance.now(); onShake(); }
   });
   function onShake() {
     if (document.querySelector('.gd-modal, .lc-modal')) return;   // 小龍 is still talking
