@@ -49,6 +49,125 @@
   const lcKeys = (rid = S.route) => (rid === 'all' ? ['c1', 'c2', 'c3', 'c4', 'all5', 'all6', 'all7'] : ['c1', 'c2', 'c3', 'c4', lcLast(rid)]);
   const lcLine = () => { const r = R(), d = (S.date || new Date().toISOString().slice(0, 10)).replace(/-/g, '.'); return [t('keepTitle'), r ? `${d} · ${tx(r.name)}` : d]; };
   const lcCard = (k, id = 'lcard') => { const [l1, l2] = lcLine(); return `<div class="lc" id="${id}" role="button" tabindex="0" data-act="lcflip" aria-label="${t('lcFlip')}"><div class="lc-in"><div class="lc-face lc-front"><div class="lc-art"><img src="${lcSrc(k)}" alt="${t('keepTitle')}" width="1080" height="1522" decoding="async" data-k="${k}"></div><div class="lc-on"><b>${l1}</b><small>${l2}</small></div></div><div class="lc-face lc-back"><img src="v/card/back.jpg" alt="" width="1080" height="1522" decoding="async"></div></div></div>`; };
+  const hasProgress = () => !!(S.stamps.length || (S.f && S.f.step > 0) || S.order || S.guolu);
+  function startRoute(rid) {   // fresh start on a route (also used for "start over")
+    S.route = rid; S.stamps = []; S.f = freshF(); S.finished = false; S.cart = {}; S.order = null; S.amuletOk = false; S.guolu = false; S.guided = null; S.tips = {}; justArrived = null; current = null;
+    S.date = new Date().toISOString().slice(0, 10); save();
+    if (location.hash === '#overview') render(); else location.hash = '#overview';
+    openHowto();
+  }
+  /* 小龍 steps in from the right, big, over a softly blurred screen, and tells you where to go next */
+  /* 小龍 has many looks and many ways to jump out — a different one at each stop */
+  const GD_POSES = ['show', 'wave', 'proud', 'cheer', 'fist', 'smart', 'love', 'laugh', 'party', 'surprise', 'wink', 'wow'];
+  const GD_MOVES = ['hop', 'spin', 'bounce', 'zip', 'flip'];
+  const GD_IDLE = ['bob', 'sway', 'breathe', 'hopidle'];
+  function gdFrames(kind, dx, dy, sc) {
+    const S0 = `translate(${dx}px,${dy}px) scale(${sc})`, mid = (sc + 1) / 2, up = Math.min(dy, 0) * .5 - 110;
+    if (kind === 'spin') return [{ transform: S0, opacity: 1 }, { transform: `translate(${dx}px,${dy + 6}px) scale(${sc * 1.3}) rotate(0deg)`, offset: .14 }, { transform: `translate(${dx * .5}px,${up}px) scale(${mid}) rotate(200deg)`, offset: .5 }, { transform: 'translate(0,10px) scale(1.05,.92) rotate(360deg)', offset: .8 }, { transform: 'rotate(360deg)' }];
+    if (kind === 'bounce') return [{ transform: S0, opacity: 1 }, { transform: `translate(${dx * .6}px,${up}px) scale(${mid})`, offset: .32 }, { transform: 'translate(0,12px) scale(1.06,.9)', offset: .55 }, { transform: 'translate(0,-46px) scale(.97,1.04)', offset: .7 }, { transform: 'translate(0,8px) scale(1.04,.94)', offset: .85 }, { transform: 'none' }];
+    if (kind === 'zip') return [{ transform: S0, opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(${sc * 1.3}) rotate(-12deg)`, offset: .16 }, { transform: 'translate(-26px,0) scale(1) rotate(8deg)', offset: .55 }, { transform: 'translate(12px,0) rotate(-5deg)', offset: .72 }, { transform: 'translate(-5px,0) rotate(2deg)', offset: .86 }, { transform: 'none' }];
+    if (kind === 'flip') return [{ transform: S0, opacity: 1 }, { transform: `translate(${dx}px,${dy + 6}px) scale(${sc * 1.3})`, offset: .14 }, { transform: `translate(${dx * .5}px,${up}px) scale(${mid}) rotateY(180deg)`, offset: .5 }, { transform: 'translate(0,10px) scale(1.05,.92) rotateY(360deg)', offset: .8 }, { transform: 'rotateY(360deg)' }];
+    return [{ transform: S0, opacity: 1 }, { transform: `translate(${dx}px,${dy + 6}px) scale(${sc * 1.35})`, offset: .16 }, { transform: `translate(${dx * .5}px,${up}px) scale(${mid}) rotate(-10deg)`, offset: .52 }, { transform: 'translate(0,12px) scale(1.05,.92)', offset: .8 }, { transform: 'translate(0,-5px) scale(.98,1.03)', offset: .9 }, { transform: 'none' }];
+  }
+  function guideTalk(html, k = 0) {
+    document.querySelectorAll('.gd-modal').forEach(x => x.remove());
+    const pose = GD_POSES[k % GD_POSES.length], move = GD_MOVES[k % GD_MOVES.length], idle = GD_IDLE[k % GD_IDLE.length];
+    const fab = $('#gdFab'), fabOn = !!(fab && !fab.hidden && fab.getClientRects().length && getComputedStyle(fab).display !== 'none');
+    const anim = !reduced() && !!Element.prototype.animate;
+    const m = document.createElement('div'); m.className = 'gd-modal from-fab'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-live', 'polite');
+    m.innerHTML = `<div class="gd-wrap"><div class="gd-bubble">${html}<small>${t('dlgTap')}</small></div><img class="gd-mas" src="m/${pose}.webp" alt="" draggable="false"></div>`;
+    document.body.appendChild(m);
+    const mas = m.querySelector('.gd-mas');
+    let path = null;
+    const go = () => {
+      m.classList.add('on');
+      if (!anim) return;
+      const r2 = mas.getBoundingClientRect();
+      // jump out of 小龍's button; where there is no button, from just outside the right edge
+      const r1 = fabOn ? fab.getBoundingClientRect() : { left: innerWidth + 10, top: r2.top + r2.height * .35, width: 60, height: 60 };
+      const dx = (r1.left + r1.width / 2) - (r2.left + r2.width / 2), dy = (r1.top + r1.height / 2) - (r2.top + r2.height / 2), sc = Math.max(.12, r1.height / (r2.height || 300));
+      path = { dx, dy, sc };
+      if (fabOn) fab.classList.add('gd-out');
+      const a = mas.animate(gdFrames(move, dx, dy, sc), { duration: 1100, easing: 'cubic-bezier(.35,.7,.35,1)', fill: 'both' });
+      a.onfinish = () => { a.cancel(); mas.style.transform = ''; mas.classList.add('idle-' + idle); };
+    };
+    const ready = mas.decode ? mas.decode().catch(() => {}) : Promise.resolve();
+    ready.then(() => requestAnimationFrame(go));
+    if (S.sound) { const snd = ['drg_rawrup', 'drg_rara', 'drg_rawr'][k % 3]; try { play(snd, .8); } catch (_) {} }
+    let shut = false;
+    const close = () => {
+      if (shut) return; shut = true;
+      m.classList.remove('on'); m.classList.add('off'); mas.className = 'gd-mas';
+      if (path && anim) mas.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${path.dx}px,${path.dy}px) scale(${path.sc})`, opacity: .3 }], { duration: 340, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'both' });
+      setTimeout(() => { m.remove(); if (fab) fab.classList.remove('gd-out'); }, 340);
+    };
+    m.addEventListener('click', close);
+    window.addEventListener('hashchange', close, { once: true });   // leaving the page closes it
+  }
+  const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  /* what to do right now, as 小龍 would say it */
+  function guideHtml(v = view()) {
+    if (!R()) return '';
+    const last = S.stamps.filter(id => stops().includes(id)).slice(-1)[0];
+    const n = (v === 'deity' && current) || nextStop();
+    if (n) {
+      const d = L.deities[n], i = stops().indexOf(n);
+      return `<p class="gd-h">${last ? t('gdDone', { p: stNo(last) }) : t('gdStart')}</p>
+      <p class="gd-k">${t('gdNext', { n: i + 1 })}</p>
+      <p class="gd-d">${tx(d.name)}</p>
+      <p class="gd-pl">${PIN}<span>${tx(d.hall)}</span></p>
+      <p class="gd-how">${last ? t('gdHow') : t('gdHowFirst')}</p>`;
+    }
+    const q = QS();   // all deity stops done → go and draw a fortune
+    return `<p class="gd-h">${t('gdDone', { p: stops().length })}</p>
+      <p class="gd-k">${t('gdNext', { n: stNo('qian') })}</p>
+      <p class="gd-d">${tx(q.name)}</p>
+      <p class="gd-pl">${PIN}<span>${tx(q.where)}</span></p>
+      <p class="gd-how">${t('gdHowQian')}</p>`;
+  }
+  function mapGuide() {
+    if (view() !== 'map' || !R()) return;
+    const n = nextStop(); if (!n || S.guided === n) return;
+    S.guided = n; save();
+    guideTalk(guideHtml('map'), S.stamps.filter(id => stops().includes(id)).length);
+  }
+  /* fortune steps: 小龍 pops out once to say you can just shake the phone (or use a finger / the mouse) */
+  function fortuneTip() {
+    if (view() !== 'fortune' || !R()) return;
+    const st = S.f.step, kind = st === 2 ? 'tube' : (st === 1 || st === 3) ? 'throw' : null;
+    if (!kind) return; S.tips = S.tips || {}; if (S.tips[kind]) return;
+    S.tips[kind] = 1; save();
+    const phone = matchMedia('(pointer: coarse)').matches;
+    const how = phone ? t(kind === 'tube' ? 'tipTube' : 'tipThrow') : t(kind === 'tube' ? 'fingerTube' : 'mouseBlocks');
+    guideTalk(`<p class="gd-h">${t(kind === 'tube' ? 'tipTubeT' : 'tipThrowT')}</p><p class="gd-shake">${phone ? '📱' : '🖱️'}</p><p class="gd-how gd-how-big">${how}</p>`, kind === 'tube' ? 9 : 10);
+  }
+  /* 小龍 button (right side): tap to hear again what to do at this step */
+  const GD_VIEWS = ['map', 'scan', 'deity', 'done', 'toqian'];
+  function syncFab(v) {
+    let f = $('#gdFab');
+    if (!f) {
+      f = document.createElement('button'); f.type = 'button'; f.id = 'gdFab'; f.className = 'gd-fab';
+      f.innerHTML = '<img src="m/show.webp" alt="" draggable="false"><i>?</i>';
+      f.addEventListener('click', e => { e.stopPropagation(); audio(); guideTalk(guideHtml(), (f._n = (f._n || 0) + 1) + 3); });
+      document.body.appendChild(f);
+    }
+    f.setAttribute('aria-label', t('gdHelp')); f.title = t('gdHelp');
+    f.hidden = !(R() && GD_VIEWS.includes(v));
+    const slot = !f.hidden && document.querySelector('#panel .gd-slot');
+    if (slot) { slot.appendChild(f); f.classList.add('docked'); }
+    else if (f.parentNode !== document.body) { document.body.appendChild(f); f.classList.remove('docked'); }
+    else f.classList.remove('docked');
+  }
+  /* a small in-page question (no browser pop-ups) */
+  function askModal({ title, text, ok, alt, onOk, onAlt, danger }) {
+    const m = document.createElement('div'); m.className = 'lc-modal ask-modal';
+    m.innerHTML = `<div class="ask-box" role="dialog" aria-modal="true"><p class="ask-t">${title}</p><p class="ask-p">${text}</p><div class="ask-b"><button type="button" class="btn ${danger ? '' : 'gold'} block ask-ok">${ok}</button><button type="button" class="btn ghost block ask-alt">${alt}</button></div></div>`;
+    document.body.appendChild(m); requestAnimationFrame(() => m.classList.add('on'));
+    const close = fn => { m.classList.remove('on'); setTimeout(() => m.remove(), 220); if (fn) fn(); };
+    m.querySelector('.ask-ok').addEventListener('click', () => close(onOk), { once: true });
+    m.querySelector('.ask-alt').addEventListener('click', () => close(onAlt), { once: true });
+    m.addEventListener('click', e => { if (e.target === m) close(); });
+  }
   const lcPre = {};
   const lcDelta = k => `v/card/d/${k}.webp`;   // only the new pattern of that stage, on a transparent ground
   const lcPreload = (rid = S.route) => { if (!rid) return; const u = ['v/card/back.jpg']; lcKeys(rid).forEach(k => { u.push(lcSrc(k)); if (k !== 'c1') u.push(lcDelta(k)); }); u.forEach(x => { if (!lcPre[x]) { lcPre[x] = new Image(); lcPre[x].src = x; } }); };
@@ -295,14 +414,16 @@
       <div class="nx">
         <span class="nx-num">${i + 1}</span>
         <div class="nx-t"><small>${t('nextShort')} · ${i + 1}${t('of')}${plan().length}</small><b>${tx(d.name)}</b><span>${tx(d.hall)}</span></div>
+        <span class="gd-slot" aria-hidden="false"></span>
       </div>
       ${pdots(n, justArrived)}
-      <div class="peek-acts"><a class="btn block" href="#scan">${ICON.scan}${t('arrived')}</a></div>
+      <p class="scan-where">${PIN}<span>${t('scanWhere')}</span></p>
+      <div class="peek-acts"><a class="btn block" href="#scan">${ICON.scan}${t('arrivedAt', { d: short(tx(d.name)) })}</a></div>
       ${wideExtra(n)}`);
   };
   /* tablet / desktop only: the rest of the route beside the map (hidden on phones, where the map needs the room) */
-  const wideExtra = (cur) => `<div class="wide-extra">
-      ${mas('smart', cur ? t('masScan') : t('masQian'), 'mas-say mas-sm')}
+  const wideExtra = (cur, guided) => `<div class="wide-extra">
+      ${guided ? '' : mas('smart', cur ? t('masScan') : t('masQian'), 'mas-say mas-sm')}
       <ol class="wx-list">${plan().map((id, i) => { const on = stDone(id); return `<li class="${on ? 'on' : ''} ${id === cur ? 'cur' : ''} ${isTail(id) ? 'tail' : ''}"><i>${on ? stSeal(id) : i + 1}</i><span><b>${stName(id)}</b><small>${stHall(id)}</small></span></li>`; }).join('')}</ol>
       ${offersLine(R())}
     </div>`;
@@ -598,7 +719,7 @@
   /* ---------- map context per view ---------- */
   function mapCtx(view) {
     const r = R(), color = r ? r.color : '#B8471F';
-    const ctx = { color, markers: [], path: null, focus: null, spin: view === 'home', lang: S.lang, halls: true };
+    const ctx = { color, markers: [], path: null, focus: null, spin: view === 'home', lang: S.lang, halls: true, goal: t('goal') };
     const dm = (id, i, state) => ({ id, pos: L.deities[id].pos, num: i + 1, seal: L.deities[id].seal, label: state === 'next' ? tx(L.deities[id].name) : short(tx(L.deities[id].name)), state });
     const pm = (id, state) => ({ id, pos: L.places[id].pos, num: '●', label: tx(L.places[id].name), state: 'place ' + state });
     const qm = state => { const q = QS(); return { id: 'q:' + qsetId(), pos: L.places[q.at].pos, num: q.glyph, label: tx(q.name), state: 'place ' + state }; };
@@ -715,6 +836,9 @@
     if (v === 'scan') { qrInto($('#fakeQr'), 'LONGSHAN-STAMP|' + nextStop()); scanT = setTimeout(scanOk, 800 + Math.random() * 400); }
     if (v === 'routes') initCarousel();
     fitView(); requestAnimationFrame(fitView); setTimeout(fitView, 350);
+    syncFab(v);
+    if (v === 'map') setTimeout(mapGuide, 450);
+    if (v === 'fortune') setTimeout(fortuneTip, 500);
     if (v === 'fortune') armFortune();
     if (v === 'guolu') armGuolu();
     if (v === 'routes' || v === 'overview') setTimeout(preloadHowto, 250);
@@ -1181,8 +1305,20 @@
     if (b.dataset.lang) { S.lang = b.dataset.lang; save(); drawMenu(); render(false); return; }
     if (b.dataset.sf) { shopFilter = b.dataset.sf; render(false); return; }
     if (b.dataset.route) {
-      if (S.route !== b.dataset.route || S.finished) { S.route = b.dataset.route; S.stamps = []; S.f = freshF(); S.finished = false; S.cart = {}; S.order = null; S.amuletOk = false; S.guolu = false; }
-      S.date = new Date().toISOString().slice(0, 10); save(); location.hash = '#overview'; openHowto(); return;
+      const rid = b.dataset.route, busy = S.route && !S.finished && hasProgress();
+      if (busy && S.route === rid) {
+        askModal({ title: t('askSameT', { r: tx(R().name) }), text: t('askSameP'), ok: t('btnCont'), alt: t('btnRestart'),
+          onOk: () => { location.hash = routeDone() ? '#done' : '#map'; },
+          onAlt: () => { startRoute(rid); } });
+      } else if (busy) {
+        askModal({ title: t('askSwitchT', { r: tx(L.routes[rid].name) }), text: t('askSwitchP', { c: tx(R().name), n: S.stamps.length }), ok: t('btnSwitch'), alt: t('btnCancel'), danger: true,
+          onOk: () => { startRoute(rid); } });
+      } else startRoute(rid);
+      return;
+    }
+    if (b.dataset.act === 'restartRoute' && S.route) {
+      askModal({ title: t('mRestart'), text: t('askSwitchP', { c: tx(R().name), n: S.stamps.length }), ok: t('btnRestart'), alt: t('btnCancel'), danger: true, onOk: () => { startRoute(S.route); } });
+      return;
     }
     if (b.dataset.rm) { delete S.cart[b.dataset.rm]; save(); render(false); return; }
     if (b.dataset.inc) { S.cart[b.dataset.inc] = Math.min(999, (S.cart[b.dataset.inc] || 0) + 1); save(); render(false); return; }
@@ -1556,6 +1692,8 @@
       <div class="dm-langs">${L.langs.map(l => `<button type="button" data-lang="${l.id}" aria-pressed="${S.lang === l.id}">${l.label}</button>`).join('')}</div>
       <nav class="dm-links">
         <a href="#home" data-close="1">${ICON.home}<span>${t('mHome')}</span></a>
+        <a href="#routes" data-close="1">${ICON.flip}<span>${t('changeRoute')}</span></a>
+        ${S.route ? `<button type="button" class="dm-a" data-act="restartRoute" data-close="1">${ICON.seal}<span>${t('mRestart')}</span></button>` : ''}
         <a href="#shopall" data-close="1">${ICON.gift}<span>${t('mShop')}</span></a>
         <a href="#pay" data-close="1">${ICON.seal}<span>${t('mCart')}</span>${cartCount() ? `<em>${cartCount()}</em>` : ''}</a>
         <a href="https://www.lungshan.org.tw/" target="_blank" rel="noopener">${ICON.home}<span>${t('mSite')}</span><small>↗</small></a>

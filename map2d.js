@@ -135,7 +135,7 @@
     if (!ctx) return;
     if (ctx.lang !== lang) { lang = ctx.lang; drawBase(); }
     host.style.setProperty('--route', ctx.color);
-    gRoute.innerHTML = ''; gMk.innerHTML = '';
+    gRoute.innerHTML = ''; gMk.innerHTML = ''; let walker = null;
     if (ctx.path && ctx.path.length > 1) {
       let ids = [ctx.path[0]];
       for (let i = 1; i < ctx.path.length; i++) ids = ids.concat(route(ctx.path[i - 1], ctx.path[i]).slice(1));
@@ -146,6 +146,14 @@
         el('path', { d, class: 'p-route-bg' }, gRoute);
         el('path', { d, class: 'p-route', 'marker-end': 'url(#ar)' }, gRoute);
         el('path', { d, class: 'p-route-flow' }, gRoute);
+        // a little guide dot walks the way to the destination, again and again
+        const len = pts.reduce((a, p, i) => i ? a + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0, 0);
+        // 小龍 walks the way to the destination (walks, waits there a moment, starts again)
+        const wk = el('g', { class: 'p-walker' }, gRoute); walker = wk;
+        const bob = el('g', { class: 'w-bob' }, wk);
+        el('ellipse', { cx: 0, cy: .2, rx: 2.2, ry: .7, class: 'w-shadow' }, bob);
+        el('image', { href: 'm/cheer.webp', x: -3.4, y: -7.6, width: 6.8, height: 7.8, class: 'w-mas', preserveAspectRatio: 'xMidYMax meet' }, bob);
+        el('animateMotion', { dur: Math.max(3, Math.min(7.5, len / 11)).toFixed(2) + 's', repeatCount: 'indefinite', path: d, calcMode: 'linear', keyPoints: '0;1;1', keyTimes: '0;.82;1' }, wk);
         for (let i = 1; i < pts.length - 1; i++) { const a = pts[i - 1], b = pts[i]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 6) el('path', { d: `M${a[0]} ${a[1]} L${mx} ${my}`, class: 'p-mid', 'marker-end': 'url(#ar)' }, gRoute); }
       }
     }
@@ -158,17 +166,27 @@
       const q = P(m.pos), st = m.state;
       const g = el('g', { class: 'p-mk ' + st + (ctx.stampAnim === m.id ? ' stamping' : ''), transform: `translate(${q[0]} ${q[1]})`, 'data-mid': m.id }, gMk);
       const inner = el('g', { class: 'mk-in' }, g);
-      if (st.includes('next')) el('circle', { r: 3.6, class: 'pulse' }, inner);
+      if (st.includes('next')) {   // the destination is what glows (not where you stand)
+        el('circle', { r: 5.4, class: 't-glow' }, inner); el('circle', { r: 3.4, class: 't-ring' }, inner); el('circle', { r: 3.4, class: 't-ring r2' }, inner);
+        el('circle', { r: 3.6, class: 'pulse' }, inner);
+      }
       if (st.includes('done')) {
         el('circle', { r: 2.25, class: 'seal' }, inner); el('circle', { r: 1.75, class: 'seal-ring' }, inner);
         const t = el('text', { 'font-size': 1.85, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'sealt' }, inner); t.textContent = m.seal;
       } else { el('circle', { r: st.includes('next') ? 2.3 : 1.9, class: 'dot' }, inner); const t = el('text', { 'font-size': st.includes('next') ? 2.1 : 1.8, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'num' }, inner); t.textContent = m.num; }
+      if (st.includes('next') && !st.includes('place') && ctx.goal) {
+        const lbl = `${ctx.goal} · ${m.label}`; const w = Math.max(8, [...lbl].reduce((a, ch) => a + (/[㐀-鿿]/.test(ch) ? 2.05 : 1.05), 0) + 2.4);
+        const lg = el('g', { class: 'p-goal', transform: 'translate(0 -6.4)' }, g);
+        el('rect', { x: -w / 2, y: -1.85, width: w, height: 3.7, rx: 1.85 }, lg); el('path', { d: 'M-1 1.8 L0 3 L1 1.8 Z' }, lg);
+        const t = el('text', { 'font-size': 2.05, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, lg); t.textContent = lbl;
+      }
       if (st.includes('place')) {
         const lbl = m.label; const w = Math.max(5, lbl.length * (/[㐀-鿿]/.test(lbl) ? 2.05 : 1.1) + 1.8);
         const lg = el('g', { class: 'p-mlabel', transform: 'translate(0 4.6)' }, g);
         el('rect', { x: -w / 2, y: -1.6, width: w, height: 3.2, rx: .5 }, lg); const t = el('text', { 'font-size': 1.9, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, lg); t.textContent = lbl;
       }
     }
+    if (walker) gMk.appendChild(walker);   // 小龍 walks on top of the markers
     if (!userMoved) apply(HOME);
   }
 
