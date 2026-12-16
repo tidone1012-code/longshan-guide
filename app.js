@@ -132,14 +132,16 @@
     guideTalk(guideHtml('map'), S.stamps.filter(id => stops().includes(id)).length);
   }
   /* fortune steps: 小龍 pops out once to say you can just shake the phone (or use a finger / the mouse) */
-  function fortuneTip() {
+  function fortuneTip() {   // once for the whole fortune process (擲筊 → 搖籤 → 擲筊)
     if (view() !== 'fortune' || !R()) return;
-    const st = S.f.step, kind = st === 2 ? 'tube' : (st === 1 || st === 3) ? 'throw' : null;
-    if (!kind) return; S.tips = S.tips || {}; if (S.tips[kind]) return;
-    S.tips[kind] = 1; save();
+    if (![1, 2, 3].includes(S.f.step)) return;
+    S.tips = S.tips || {}; if (S.tips.fortune) return;
+    S.tips.fortune = 1; save();
     const phone = matchMedia('(pointer: coarse)').matches;
-    const how = phone ? t(kind === 'tube' ? 'tipTube' : 'tipThrow') : t(kind === 'tube' ? 'fingerTube' : 'mouseBlocks');
-    guideTalk(`<p class="gd-h">${t(kind === 'tube' ? 'tipTubeT' : 'tipThrowT')}</p><p class="gd-shake">${phone ? '📱' : '🖱️'}</p><p class="gd-how gd-how-big">${how}</p>`, kind === 'tube' ? 9 : 10);
+    const body = phone
+      ? `<p class="gd-shake">📱</p><p class="gd-how gd-how-big">${t('tipShake')}</p><p class="gd-how">${t('tipShakeAlt')}</p>`
+      : `<p class="gd-shake">🖱️</p><p class="gd-how gd-how-big">${t('mouseBlocks')}</p><p class="gd-how">${t('fingerTube')}</p>`;
+    guideTalk(`<p class="gd-h">${t('tipShakeT')}</p>${body}`, 9);
   }
   /* 小龍 button (right side): tap to hear again what to do at this step */
   const GD_VIEWS = ['map', 'scan', 'deity', 'done', 'toqian'];
@@ -1070,6 +1072,7 @@
     if (mag > 13 && performance.now() - lastShake > 450) { lastShake = performance.now(); onShake(); }
   });
   function onShake() {
+    if (document.querySelector('.gd-modal, .lc-modal')) return;   // 小龍 is still talking
     const f = S.f;
     if (f.step === 2 && !f.stick) shakeTube();
     else if (canThrow()) throwBlocks();
