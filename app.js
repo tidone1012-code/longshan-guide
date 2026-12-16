@@ -395,7 +395,6 @@
       const hint = tube ? 'fingerTube' : (matchMedia('(pointer: coarse)').matches ? 'fingerBlocks' : 'mouseBlocks');
       return `<div class="shake">
         <p class="sh-l">${ICON.hand}<span>${t(hint)}</span></p>
-        ${!framed && motionState === 'need' && !motionLive ? `<button type="button" class="btn ghost" data-act="motion">${ICON.phone}${t('enableShake')}</button>` : ''}
         <button type="button" class="sh-sound" data-act="sound" aria-pressed="${S.sound}" aria-label="${t('soundOn')}">${S.sound ? ICON.sound : ICON.mute}</button>
       </div>`;
     };
@@ -651,7 +650,7 @@
     ['.guoluv .gl-stage', '#glCount', 170, 400, 'w43'],
     ['.fortunev.qview .qcard', null, 250, 440, 'qc'],
     ['.lcv .lc-wrap', null, 230, 420, 'qc'],
-    ['.deityv .front .fc-art', '.deityv .fliphint', 96, 300, 'h'],
+    ['.deityv .front .fc-art', '.deityv .fliphint', 220, 400, 'h'],   // the deity picture stays big and clear
   ];
   function fitView() {
     if (!panel) return;
@@ -925,6 +924,16 @@
   const touchy = matchMedia('(pointer: coarse)').matches;
   let framed = true; try { framed = window.self !== window.top; } catch (e) { framed = true; }
   if (touchy && 'DeviceMotionEvent' in window) motionState = typeof DeviceMotionEvent.requestPermission === 'function' ? 'need' : 'on';
+  /* shaking works by default: iPhone only lets a page read motion after a tap, so the first tap on the
+     fortune steps (or on the way there) asks for it silently — no extra "shake your phone" button */
+  let motionAsked = false;
+  const askMotion = () => {
+    if (motionState !== 'need' || motionAsked || framed) return;
+    if (!['done', 'toqian', 'fortune'].includes(view())) return;
+    motionAsked = true;
+    try { DeviceMotionEvent.requestPermission().then(r => { motionState = r === 'granted' ? 'on' : 'none'; }).catch(() => { motionState = 'none'; }); } catch (_) { motionState = 'none'; }
+  };
+  ['touchend', 'click'].forEach(ev => document.addEventListener(ev, askMotion, true));
   let lastShake = 0, tilt = { x: 0, y: 0 };
   window.addEventListener('devicemotion', e => {
     const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
