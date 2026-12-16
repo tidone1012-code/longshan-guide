@@ -180,3 +180,71 @@ body[data-view=shopall] .panel{padding-bottom:120px!important}
 .keepv .kp-home{display:flex;justify-content:center;margin:4px 0 8px}
 .keepv .kp-txt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:1024px){.keepv .kp-seal{width:38px;height:38px;font-size:18px}.keepv .kp-foot{gap:10px;padding:10px 12px 12px}.keepv .kp-txt b{font-size:14px}.keepv .kp-txt small{font-size:12px}}
+
+/* ===== v33 — keepsake card that grows with every stamp ===== */
+.lc{position:relative;width:100%;aspect-ratio:1080/1522;perspective:1600px;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.lc-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+.lc.flipped .lc-in{transform:rotateY(180deg)}
+.lc.no-tr .lc-in{transition:none}
+.lc-face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:12px;overflow:hidden;background:#FFF8EC;box-shadow:0 14px 34px rgba(80,30,10,.2),0 0 0 1px #EADBC2}
+.lc-back{transform:rotateY(180deg)}
+.lc-face img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none}
+.lc-face .lc-new{position:absolute;inset:0;-webkit-mask-image:radial-gradient(circle,#000 0,transparent 0);mask-image:radial-gradient(circle,#000 0,transparent 0)}
+.lc-glow{position:absolute;width:75%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,226,160,.95),rgba(255,170,70,.45) 34%,transparent 68%);mix-blend-mode:screen;pointer-events:none;animation:lcGlow 2s ease-out forwards}
+@keyframes lcGlow{0%{opacity:0;scale:.15}22%{opacity:1}100%{opacity:0;scale:1.7}}
+.lc-spark{position:absolute;width:0;height:0;pointer-events:none;z-index:3}
+.lc-spark b{position:absolute;left:-7px;top:-7px;width:14px;height:14px;scale:var(--s);background:radial-gradient(circle,#FFFBE8 0 22%,#F7C04A 48%,transparent 72%);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:lcSp 1.5s var(--d) cubic-bezier(.2,.7,.3,1) both}
+@keyframes lcSp{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(180deg)}}
+.lc-shine .lc-front::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 36%,rgba(255,255,255,.6) 48%,transparent 60%);background-size:260% 100%;animation:lcShine 1.3s .15s ease-out both}
+@keyframes lcShine{from{background-position:135% 0}to{background-position:-65% 0}}
+.lc-pop{animation:lcPop .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes lcPop{from{opacity:0;transform:translateY(40px) scale(.85)}to{opacity:1;transform:none}}
+.lc-modal{position:fixed;inset:0;z-index:230;background:rgba(32,14,8,.8);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);display:grid;place-items:center;padding:18px;opacity:0;transition:opacity .25s}
+.lc-modal.on{opacity:1}
+.lc-box{width:min(380px,100%,calc((100dvh - 230px) * .71));display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.lc-box .lc-t{margin:0;color:#FFE6B8;font:800 20px/1.35 var(--serif);letter-spacing:.04em}
+.lc-box .lc-s{margin:0;color:#FFF7EA;font:500 15px/1.55 var(--sans)}
+.lc-box .btn{width:100%}
+.lcv .lc-wrap{margin:4px auto 0;width:min(100%,var(--qcw,420px))}
+.lcv .lc-cap{display:flex;align-items:center;gap:12px;padding:12px 4px 0}
+.lcv .kp-seal{flex:none;width:44px;height:44px;border-radius:50%;background:var(--rc);color:#fff;display:grid;place-items:center;font:900 21px/1 var(--serif);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.lcv .kp-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lcv .kp-txt b{font:700 16px/1.3 var(--serif);color:#2E2420;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcv .kp-txt small{font:500 13px/1.4 var(--sans);color:#6B5A4C}
+.lcv .lc-hint{margin:6px 0 0;text-align:center;font:500 13px/1.6 var(--sans);color:#6B5A4C}
+.lcv .lc-fl{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:13px}
+.lcv .lc-fl svg{width:15px;height:15px}
+.lcv .kp-save{align-self:center;min-width:220px;gap:8px}
+.lcv .kp-save svg{width:18px;height:18px}
+.lcv .kp-home{display:flex;justify-content:center;margin:4px 0 8px}
+@media (prefers-reduced-motion:reduce){.lc-in{transition:none}.lc-pop{animation:none}}
+/* v33.1 — stamp press: the station's seal comes down, the new picture is printed in */
+.lc-seal{position:absolute;z-index:5;width:30%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;animation:lcSeal 1.35s cubic-bezier(.5,0,.3,1) both}
+.lc-seal span{position:absolute;inset:0;display:grid;place-items:center;border-radius:16%;background:radial-gradient(circle at 35% 30%,#C8322A,#A3261B 60%,#7E1A12);color:#FFF4E6;font:900 clamp(30px,9vw,64px)/1 var(--serif);box-shadow:inset 0 0 0 5px rgba(255,240,225,.85),inset 0 0 0 9px #A3261B,0 18px 30px rgba(60,10,5,.45)}
+@keyframes lcSeal{
+  0%{opacity:0;transform:translateY(-70%) scale(1.9) rotate(-10deg)}
+  30%{opacity:1}
+  32%{transform:translateY(0) scale(1) rotate(-4deg)}
+  38%{transform:translateY(0) scale(.92,.9) rotate(-4deg)}
+  56%{opacity:1;transform:translateY(0) scale(.95) rotate(-4deg)}
+  100%{opacity:0;transform:translateY(-45%) scale(1.25) rotate(-8deg)}}
+.lc-hit .lc-in{animation:lcHit .32s ease-out}
+@keyframes lcHit{0%{transform:scale(1)}35%{transform:scale(.975) translateY(3px)}100%{transform:scale(1)}}
+.lc-ink{position:absolute;z-index:2;width:28%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;border:3px solid rgba(163,38,27,.55);box-shadow:0 0 0 6px rgba(163,38,27,.12);animation:lcInk 1s ease-out forwards}
+@keyframes lcInk{0%{opacity:.9;scale:.5}100%{opacity:0;scale:2.4}}
+@media (prefers-reduced-motion:reduce){.lc-seal{display:none}}
+/* v33.2 — the new pattern stamps itself onto the card */
+.lc-face .lc-dl{position:absolute;inset:0;z-index:3;width:100%;height:100%;object-fit:cover;pointer-events:none;transform-origin:var(--ox,50%) var(--oy,50%);animation:lcDrop .62s cubic-bezier(.55,0,.8,.25) both}
+@keyframes lcDrop{
+  0%{opacity:0;transform:translateY(-5%) scale(1.6);filter:drop-shadow(0 30px 16px rgba(60,20,5,.4))}
+  45%{opacity:1}
+  78%{transform:translateY(0) scale(.97);filter:drop-shadow(0 2px 2px rgba(60,20,5,.35))}
+  100%{opacity:1;transform:none;filter:none}}
+.lc-seal{display:none}
+/* v33.3 — keepsake text printed small at the bottom of the card */
+.lc{container-type:inline-size}
+.lc-front{background:#FEFAEF}
+.lc-front .lc-art{position:absolute;inset:0;transform:scale(.94);transform-origin:50% 0}
+.lc-front .lc-on{position:absolute;left:4%;right:4%;bottom:1.1%;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;pointer-events:none;line-height:1.3}
+.lc-front .lc-on b{font:700 11px/1.3 var(--serif);font-size:3.6cqw;color:#8E2A1C;letter-spacing:.06em;white-space:nowrap}
+.lc-front .lc-on small{font:600 9px/1.3 var(--sans);font-size:2.9cqw;color:#6B5A4C;white-space:nowrap}

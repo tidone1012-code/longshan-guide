@@ -32,6 +32,26 @@
   const plan = () => (R() ? planOf(R()) : []);
   // the route chooser always shows the shared 7-stop plan; 過爐 is only an extra step after buying an amulet
   const basePlan = r => r.stops.concat(TAIL().filter(k => k !== 'guolu'));
+
+  /* ---------- keepsake card that grows with every stamp (art: v/card/*.jpg) ----------
+     1 = the card you take (logo only) → 川 silhouette → 觀 ink temple → 天 觀音・龍・艋舺 → the route's deity.
+     整體: after 天, 媽祖 → 文昌 → 月老 are added one by one. */
+  const LC_AT = { c2: [0.501, 0.563], c3: [0.502, 0.563], c4: [0.506, 0.507], money5: [0.394, 0.345], love5: [0.234, 0.227], study5: [0.658, 0.338], all5: [0.422, 0.365], all6: [0.698, 0.235], all7: [0.196, 0.29] };   // centre of each new layer
+  const lcSrc = k => `v/card/${k}.jpg`;
+  const lcKey = (rid = S.route, list = S.stamps) => {
+    const r = rid && L.routes[rid]; if (!r) return 'c1';
+    const base = ['sanchuan', 'guanyin', 'tiangong'].filter(k => list.includes(k)).length;
+    if (base < 3) return 'c' + (base + 1);
+    if (rid === 'all') { const n = ['mazu', 'wenchang', 'yuelao'].filter(k => list.includes(k)).length; return n ? 'all' + (4 + n) : 'c4'; }
+    return list.includes(r.stops[3]) ? rid + '5' : 'c4';
+  };
+  const lcLast = (rid = S.route) => (rid === 'all' ? 'all7' : rid ? rid + '5' : 'c1');
+  const lcKeys = (rid = S.route) => (rid === 'all' ? ['c1', 'c2', 'c3', 'c4', 'all5', 'all6', 'all7'] : ['c1', 'c2', 'c3', 'c4', lcLast(rid)]);
+  const lcLine = () => { const r = R(), d = (S.date || new Date().toISOString().slice(0, 10)).replace(/-/g, '.'); return [t('keepTitle'), r ? `${d} · ${tx(r.name)}` : d]; };
+  const lcCard = (k, id = 'lcard') => { const [l1, l2] = lcLine(); return `<div class="lc" id="${id}" role="button" tabindex="0" data-act="lcflip" aria-label="${t('lcFlip')}"><div class="lc-in"><div class="lc-face lc-front"><div class="lc-art"><img src="${lcSrc(k)}" alt="${t('keepTitle')}" width="1080" height="1522" decoding="async" data-k="${k}"></div><div class="lc-on"><b>${l1}</b><small>${l2}</small></div></div><div class="lc-face lc-back"><img src="v/card/back.jpg" alt="" width="1080" height="1522" decoding="async"></div></div></div>`; };
+  const lcPre = {};
+  const lcDelta = k => `v/card/d/${k}.webp`;   // only the new pattern of that stage, on a transparent ground
+  const lcPreload = (rid = S.route) => { if (!rid) return; const u = ['v/card/back.jpg']; lcKeys(rid).forEach(k => { u.push(lcSrc(k)); if (k !== 'c1') u.push(lcDelta(k)); }); u.forEach(x => { if (!lcPre[x]) { lcPre[x] = new Image(); lcPre[x].src = x; } }); };
   const isTail = k => TAIL().includes(k);
   const tailDone = k => k === 'qian' ? S.f.step >= 4 && !!S.f.stick : k === 'jieqian' ? !!S.f.taken : k === 'amulet' ? !!(S.order || S.amuletOk) : k === 'guolu' ? !!S.guolu : false;
   const stDone = k => (isTail(k) ? tailDone(k) : S.stamps.includes(k));
@@ -260,7 +280,7 @@
       </header>
       <ol class="ov-plan" style="--rc:${r.color}">${plan().map((k, i) => `<li class="${isTail(k) ? 'tail' : ''} ${k === r.focus ? 'f' : ''}"><i>${i + 1}</i><b>${short(stName(k))}</b></li>`).join('')}</ol>
       ${offersLine(r)}
-      <div class="peek-acts"><a class="btn block" href="#map">${t('gotCard')}</a><button type="button" class="act-sub vwatch" data-act="howto">▶ <span>${t('vWatch')}</span></button></div>`);
+      <div class="peek-acts"><button type="button" class="btn block" data-act="takeCard">${t('gotCard')}</button><button type="button" class="act-sub vwatch" data-act="howto">▶ <span>${t('vWatch')}</span></button></div>`);
   };
 
   let justArrived = null;
@@ -561,37 +581,18 @@
   V.card = () => {
     const r = R() || L.routes.all, st = R() ? plan() : [];
     const date = S.date || new Date().toISOString().slice(0, 10);
-    const p = poem(), n = st.filter(stDone).length;
-    const fortune = p && S.f.step >= 4 ? `${tx(QS().name)} · ${t('poemTitle', { n: S.f.stick })} · ${tx(p.lv)}` : t('notYet');
-    if (R() && st.length && n === st.length) {   // whole journey done → the poster keepsake card
-      const d = date.replace(/-/g, '.');
-      return `
-    <div class="view cardv keepv" style="--rc:${r.color}">
+    const n = st.filter(stDone).length, k = lcKey(), d = date.replace(/-/g, '.');
+    return `
+    <div class="view cardv lcv" style="--rc:${r.color}">
       <h2>${t('cardTitle')}</h2>
-      <figure class="kp-card" id="kpCard">
-        <img src="v/keepsake.jpg" alt="${t('keepTitle')}" width="1240" height="1748" decoding="async">
-        <figcaption class="kp-foot">
-          <span class="kp-seal">${r.glyph}</span>
-          <span class="kp-txt"><b>${t('keepTitle')}</b><small>${d} · ${tx(r.name)} · ${t('keepStops', { n: st.length })}</small>${p && S.f.step >= 4 ? `<small>${fortune}</small>` : ''}</span>
-        </figcaption>
-      </figure>
-      <div class="k-stamps" style="--rc:${r.color}">${st.map(id => `<span class="rseal on"><i>${stSeal(id)}</i></span>`).join('')}</div>
+      <div class="lc-wrap">
+        ${lcCard(k)}
+      </div>
+      ${st.length ? `<div class="k-stamps${st.length > 9 ? ' many' : ''}" style="--rc:${r.color}">${st.map(id => `<span class="rseal ${stDone(id) ? 'on' : ''}">${stDone(id) ? `<i>${stSeal(id)}</i>` : ''}</span>`).join('')}</div>` : ''}
       ${mas('cheer', t('masCard'), 'mas-say')}
       <section class="box redeem"><h3>${t('cardRedeem')}</h3><div class="qrbox" id="cardQr"></div><p class="note">${t('exitTiger')}</p></section>
       <div class="kp-home">${subLink('#home', t('backHome'), ICON.home)}</div>
       ${actions(`<button type="button" class="btn gold block kp-save" data-act="saveKeep">${ICON.gift}${t('keepSave')}</button>`)}
-    </div>`;
-    }
-    return `
-    <div class="view cardv">
-      <h2>${t('cardTitle')}</h2>
-      ${stampHTML({ rc: r.color, cls: 'keepsake', title: t('templeName'), sub: S.lang === 'zh' ? 'Bangka Lungshan Temple' : '艋舺龍山寺', seal: r.glyph, sealSub: r.name.zh, art: window.LSArt.temple('hall'), val: st.length ? `${n}<em>/${st.length}</em>` : '—', unit: t('stampsGot'), cap: `${t('cardDate')} ${date}` })}
-      ${st.length ? `<div class="k-stamps${st.length > 9 ? ' many' : ''}" style="--rc:${r.color}">${st.map(id => `<span class="rseal ${stDone(id) ? 'on' : ''}">${stDone(id) ? `<i>${stSeal(id)}</i>` : ''}</span>`).join('')}</div>` : ''}
-      ${R() && st.length && n < st.length ? `<p class="kp-lock">🔒 ${t('keepLock', { n: st.length })}</p>` : ''}
-      <div class="k-info"><div><small>${t('cardRoute')}</small><b>${tx(r.name)}</b></div><div><small>${t('cardFortune')}</small><b>${fortune}</b></div></div>
-      ${mas('cheer', t('masCard'), 'mas-say')}
-      <section class="box redeem"><h3>${t('cardRedeem')}</h3><div class="qrbox" id="cardQr"></div><p class="note">${t('exitTiger')}</p></section>
-      ${actions(`<a class="btn block" href="#home">${ICON.home}${t('backHome')}</a>`)}
     </div>`;
   };
 
@@ -649,7 +650,7 @@
     ['.fortunev:not(.qview) .altar', null, 190, 520, 'h'],
     ['.guoluv .gl-stage', '#glCount', 170, 400, 'w43'],
     ['.fortunev.qview .qcard', null, 250, 440, 'qc'],
-    ['.keepv .kp-card', null, 230, 420, 'qc'],
+    ['.lcv .lc-wrap', null, 230, 420, 'qc'],
     ['.deityv .front .fc-art', '.deityv .fliphint', 96, 300, 'h'],
   ];
   function fitView() {
@@ -719,7 +720,7 @@
     if (v === 'guolu') armGuolu();
     if (v === 'routes' || v === 'overview') setTimeout(preloadHowto, 250);
     else if (!vBlob.started) setTimeout(warmHowto, 2500);
-    if (['reading', 'shop', 'order', 'guolu'].includes(v) && !vBlob.keep) { vBlob.keep = new Image(); vBlob.keep.src = 'v/keepsake.jpg'; }   // start the quiet download early, from the first screens
+    if (R() && ['overview', 'map', 'scan', 'deity', 'card'].includes(v)) lcPreload();   // card art is downloaded early so each new picture appears at once
     if (v === 'deity') armFlip();
     if (v !== 'home') document.body.classList.remove('intro-wait');
     bgmApply(); drawMusicBtn();
@@ -1195,11 +1196,20 @@
     }
     if (a === 'scanned') scanOk();
     if (a === 'stamp') {
-      const id = current || nextStop();
+      const id = current || nextStop(), k0 = lcKey();
       if (id && !S.stamps.includes(id)) S.stamps.push(id);
       save(); justArrived = id; current = null;
-      location.hash = routeDone() ? '#done' : '#map';
+      const k1 = lcKey(), dest = routeDone() ? '#done' : '#map';
+      if (R() && k1 !== k0) lcModal({ from: k0, to: k1, seal: stSeal(id), title: t('lcStamped', { n: stNo(id), p: short(stName(id)) }), sub: t('lcNew'), btn: t('lcGoOn'), then: () => { location.hash = dest; } });
+      else location.hash = dest;
     }
+    if (a === 'takeCard') {
+      lcPreload();
+      if (R() && !S.stamps.some(k => stops().includes(k))) lcModal({ from: 'c1', intro: true, title: t('lcTake'), sub: t('lcTakeSub'), btn: t('lcGo'), then: () => { location.hash = '#map'; } });
+      else location.hash = '#map';
+    }
+    if (a === 'lcflip') { b.classList.toggle('flipped'); return; }
+    if (a === 'lcflipc') { const c = $('#lcard'); if (c) c.classList.toggle('flipped'); return; }
     if (a === 'motion') {
       DeviceMotionEvent.requestPermission().then(r => { motionState = r === 'granted' ? 'on' : 'none'; render(false); }).catch(() => { motionState = 'none'; render(false); });
     }
@@ -1324,35 +1334,74 @@
     document.body.appendChild(vPre); try { vPre.load(); } catch (_) {}
     mPre = new Audio(vBlob.mu || H.music); mPre.preload = 'auto';
   }
+  /* a stamp thud (synthesised): low knock + short paper slap */
+  function stampThud() {
+    const c = ensureAC(); if (!c || c.state !== 'running') return;
+    const t0 = c.currentTime + .005, out = c.createGain(); out.gain.value = .55; out.connect(c.destination);
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(52, t0 + .16);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.9, t0 + .006); g.gain.exponentialRampToValueAtTime(.0001, t0 + .22); o.connect(g).connect(out); o.start(t0); o.stop(t0 + .25);
+    const n = Math.floor(c.sampleRate * .09), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g2 = c.createGain(); src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = .8; g2.gain.value = .35;
+    src.connect(f).connect(g2).connect(out); src.start(t0);
+  }
+  /* stamping: the new pattern itself comes down onto the card like a stamp and is pressed in */
+  function lcStamp(card, toKey) {
+    const front = card.querySelector('.lc-front .lc-art'), base = front && front.querySelector('img');
+    if (!base || base.dataset.k === toKey) return;
+    const [ax, ay] = LC_AT[toKey] || [.5, .5];
+    const full = new Image(), dl = new Image(); full.decoding = 'async'; dl.className = 'lc-dl'; dl.alt = ''; dl.decoding = 'async';
+    const swap = () => { base.src = full.src; base.dataset.k = toKey; };
+    if (reduced()) { full.onload = swap; full.src = lcSrc(toKey); return; }
+    let ready = 0;
+    const run = () => {
+      if (++ready < 2) return;
+      dl.style.setProperty('--ox', ax * 100 + '%'); dl.style.setProperty('--oy', ay * 100 + '%');
+      front.appendChild(dl);
+      setTimeout(() => {   // impact
+        if (S.sound) stampThud();
+        card.classList.remove('lc-hit'); void card.offsetWidth; card.classList.add('lc-hit');
+        const ring = document.createElement('i'); ring.className = 'lc-ink'; ring.style.left = ax * 100 + '%'; ring.style.top = ay * 100 + '%'; front.appendChild(ring);
+        setTimeout(() => ring.remove(), 1100);
+      }, 480);
+      setTimeout(() => { swap(); const done = () => dl.remove(); base.decode ? base.decode().then(done, done) : setTimeout(done, 60); }, 760);
+    };
+    full.onload = run; dl.onload = run; full.onerror = swap; dl.onerror = () => { ready = 1; run(); };
+    full.src = lcSrc(toKey); dl.src = lcDelta(toKey);
+  }
+  /* full-screen moment: take the card (it turns from its back to the front), or watch the new picture appear after a stamp */
+  function lcModal({ from, to, seal, title, sub, btn, intro, then }) {
+    audio();
+    const m = document.createElement('div'); m.className = 'lc-modal';
+    m.innerHTML = `<div class="lc-box"><p class="lc-t">${title}</p>${lcCard(from, 'lcm')}<p class="lc-s">${sub}</p><button type="button" class="btn gold block lc-ok">${btn}</button></div>`;
+    document.body.appendChild(m); requestAnimationFrame(() => m.classList.add('on'));
+    const card = m.querySelector('#lcm');
+    if (intro) {
+      card.classList.add('flipped', 'no-tr', 'lc-pop');
+      setTimeout(() => { card.classList.remove('no-tr'); card.classList.remove('flipped'); if (S.sound) vChime(); }, 650);
+    } else setTimeout(() => lcStamp(card, to), 450);
+    const ok = m.querySelector('.lc-ok');
+    ok.addEventListener('click', () => { m.classList.remove('on'); setTimeout(() => m.remove(), 260); if (then) then(); }, { once: true });
+    setTimeout(() => ok.focus({ preventScroll: true }), 50);
+  }
+
   /* keepsake card → one picture (poster + date strip) the visitor can keep */
   async function saveKeep(btn) {
-    const img = $('#kpCard img'), cap = $('#kpCard .kp-foot'); if (!img || !cap) return;
+    const img = $('#lcard .lc-art img'); if (!img) return;
     if (btn) btn.disabled = true;
     try { if (!img.complete) await img.decode(); } catch (_) {}
     try { await document.fonts.ready; } catch (_) {}
-    const W = 1240, IH = Math.round(W * img.naturalHeight / img.naturalWidth) || 1748, FH = 250;
-    const c = document.createElement('canvas'); c.width = W; c.height = IH + FH;
+    const W = img.naturalWidth || 1080, H = img.naturalHeight || 1522, A = .94;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'), cs = getComputedStyle(document.body);
     const serif = cs.getPropertyValue('--serif') || 'serif', sans = cs.getPropertyValue('--sans') || 'sans-serif';
-    const lines = [...cap.querySelectorAll('b,small')].map(e => e.textContent.trim()).filter(Boolean);
-    try { await Promise.all([document.fonts.load(`700 46px ${serif}`, lines[0] || 'A'), document.fonts.load(`500 30px ${sans}`, lines.slice(1).join(' ') || 'A'), document.fonts.load(`900 64px ${serif}`, (R() || L.routes.all).glyph)]); } catch (_) {}
-    g.fillStyle = '#FFFAF0'; g.fillRect(0, 0, W, IH + FH);
-    g.drawImage(img, 0, 0, W, IH);
-    g.strokeStyle = 'rgba(163,38,27,.28)'; g.lineWidth = 2; g.setLineDash([10, 8]);
-    g.beginPath(); g.moveTo(70, IH + 26); g.lineTo(W - 70, IH + 26); g.stroke(); g.setLineDash([]);
-    const col = (R() || L.routes.all).color, cy = IH + 26 + (FH - 26) / 2;
-    g.fillStyle = col; g.beginPath(); g.arc(160, cy, 64, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; g.beginPath(); g.arc(160, cy, 54, 0, Math.PI * 2); g.stroke();
-    g.fillStyle = '#fff'; g.font = `900 64px ${serif}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((R() || L.routes.all).glyph, 160, cy + 3);
-    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    const fit = (txt, font, max) => { let sz = parseInt(font.match(/(\d+)px/)[1], 10); g.font = font; while (g.measureText(txt).width > max && sz > 18) { sz -= 2; g.font = font.replace(/\d+px/, sz + 'px'); } };
-    const x = 262, maxW = W - x - 70;
-    let y = cy - (lines.length > 2 ? 46 : 22);
-    lines.forEach((tx2, i) => {
-      if (i === 0) { fit(tx2, `700 46px ${serif}`, maxW); g.fillStyle = '#2E2420'; }
-      else { fit(tx2, `500 30px ${sans}`, maxW); g.fillStyle = i === 1 ? '#6B5A4C' : '#8A5A1E'; }
-      g.fillText(tx2, x, y); y += i === 0 ? 52 : 42;
-    });
+    const [l1, l2] = lcLine();
+    try { await Promise.all([document.fonts.load(`700 ${Math.round(W * .036)}px ${serif}`, l1), document.fonts.load(`600 ${Math.round(W * .029)}px ${sans}`, l2)]); } catch (_) {}
+    g.fillStyle = '#FEFAEF'; g.fillRect(0, 0, W, H);
+    g.drawImage(img, W * (1 - A) / 2, 0, W * A, H * A);
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#8E2A1C'; g.font = `700 ${Math.round(W * .036)}px ${serif}`; g.fillText(l1, W / 2, H * .962);
+    g.fillStyle = '#6B5A4C'; g.font = `600 ${Math.round(W * .029)}px ${sans}`; g.fillText(l2, W / 2, H * .985);
     const name = `longshan-keepsake-${(S.date || new Date().toISOString().slice(0, 10)).replace(/-/g, '')}.jpg`;
     const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .9));
     if (btn) btn.disabled = false;

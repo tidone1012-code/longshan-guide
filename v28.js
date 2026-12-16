@@ -56,6 +56,16 @@
     guoluDrag: { zh: '按住平安符，繞香爐順時針畫三圈', en: 'Hold the amulet and circle the burner clockwise 3 times', ja: 'お守りを押さえたまま、炉の周りを時計回りに3周', ko: '부적을 누른 채 향로 둘레를 시계 방향으로 세 바퀴', vi: 'Giữ lá bùa, quơ quanh lư hương theo chiều kim đồng hồ 3 vòng', th: 'กดค้างที่เครื่องราง แล้ววนรอบกระถางตามเข็มนาฬิกา 3 รอบ' },
     mHome: { zh: '回到 3D 導覽地圖', en: 'Back to the 3D map', ja: '3D案内図に戻る', ko: '3D 안내 지도로', vi: 'Về bản đồ 3D', th: 'กลับไปแผนที่ 3D' },
     dlgTap: { zh: '點一下繼續', en: 'Tap to continue', ja: 'タップで次へ', ko: '탭하여 계속', vi: 'Chạm để tiếp tục', th: 'แตะเพื่อไปต่อ' },
+    /* growing keepsake card (v33) */
+    lcTake: { zh: '領取參拜紀念卡', en: 'Your keepsake card', ja: '参拝記念カードを受け取る', ko: '참배 기념 카드 받기', vi: 'Nhận thẻ kỷ niệm', th: 'รับการ์ดที่ระลึก' },
+    lcTakeSub: { zh: '每到一站蓋章，卡片就會長出新的圖案；走完全程，就是一張完整的龍山寺。', en: 'Every stamp adds a new picture to the card — finish the route to complete Lungshan Temple.', ja: 'スタンプを押すたびに絵が増え、全部回ると龍山寺の絵が完成します。', ko: '도장을 찍을 때마다 카드에 그림이 하나씩 생겨요. 끝까지 돌면 룽산사가 완성돼요.', vi: 'Mỗi trạm đóng dấu, thẻ sẽ hiện thêm hoạ tiết mới; đi hết hành trình là có trọn bức Long Sơn Tự.', th: 'ประทับตราแต่ละจุด การ์ดจะมีลวดลายใหม่ เดินครบเส้นทางจะได้ภาพวัดหลงซานที่สมบูรณ์' },
+    lcGo: { zh: '開始參拜', en: 'Start', ja: 'はじめる', ko: '시작하기', vi: 'Bắt đầu', th: 'เริ่มเลย' },
+    lcStamped: { zh: '第 {n} 站・{p} 蓋章完成', en: 'Stop {n} · {p} stamped', ja: '{n}か所目・{p} 押印完了', ko: '{n}번째 · {p} 도장 완료', vi: 'Trạm {n} · {p} đã đóng dấu', th: 'จุดที่ {n} · {p} ประทับตราแล้ว' },
+    lcNew: { zh: '紀念卡出現了新的圖案！', en: 'A new picture appeared on your card!', ja: 'カードに新しい絵が現れました！', ko: '카드에 새 그림이 나타났어요!', vi: 'Thẻ kỷ niệm vừa hiện thêm hoạ tiết mới!', th: 'การ์ดมีลวดลายใหม่ปรากฏขึ้น!' },
+    lcDone: { zh: '紀念卡完成了！', en: 'Your keepsake card is complete!', ja: '記念カードが完成しました！', ko: '기념 카드가 완성됐어요!', vi: 'Thẻ kỷ niệm đã hoàn chỉnh!', th: 'การ์ดที่ระลึกเสร็จสมบูรณ์!' },
+    lcFlip: { zh: '點卡片看背面', en: 'Tap the card to see the back', ja: 'カードをタップで裏面', ko: '카드를 누르면 뒷면', vi: 'Chạm vào thẻ để xem mặt sau', th: 'แตะการ์ดเพื่อดูด้านหลัง' },
+    lcGoOn: { zh: '繼續參拜', en: 'Continue', ja: '続ける', ko: '계속하기', vi: 'Tiếp tục', th: 'ไปต่อ' },
+    lcGrow: { zh: '已蓋 {n}/{m} 章・每蓋一章，卡片就多一個圖案', en: '{n}/{m} stamped · every stamp adds a picture', ja: '{n}/{m} 押印・押すたびに絵が増えます', ko: '{n}/{m} 도장 · 도장마다 그림이 늘어요', vi: 'Đã đóng {n}/{m} dấu · mỗi dấu thêm một hoạ tiết', th: 'ประทับแล้ว {n}/{m} · ทุกตราเพิ่มลวดลาย' },
     /* keepsake card (poster when every stop is done) */
     keepTitle: { zh: '艋舺龍山寺・參拜紀念', en: 'Bangka Lungshan Temple · Visit keepsake', ja: '艋舺龍山寺・参拝記念', ko: '맹갑 룽산사 · 참배 기념', vi: 'Chùa Long Sơn Manh Giáp · Kỷ niệm viếng chùa', th: 'วัดหลงซานเมิ่งเจี่ย · ที่ระลึกการไหว้' },
     keepStops: { zh: '完成 {n} 站', en: '{n} stops completed', ja: '{n}か所 達成', ko: '{n}곳 완료', vi: 'Hoàn thành {n} trạm', th: 'ครบ {n} จุด' },
