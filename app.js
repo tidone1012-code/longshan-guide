@@ -135,7 +135,11 @@
   function fortuneTip() {   // once for the whole fortune process (擲筊 → 搖籤 → 擲筊)
     if (view() !== 'fortune' || !R()) return;
     if (![1, 2, 3].includes(S.f.step)) return;
-    S.tips = S.tips || {}; if (S.tips.fortune) return;
+    // iPhone: every time you reach this step without motion access yet, 小龍 says it again — the tap that closes it brings up iPhone's "Allow" box
+    const iosAsk = motionState === 'need' && !framed;
+    if (iosAsk) motionAsked = false;
+    S.tips = S.tips || {}; if (S.tips.fortune && !iosAsk) return;
+    if (iosAsk && document.querySelector('.gd-modal')) return;
     S.tips.fortune = 1; save();
     const phone = matchMedia('(pointer: coarse)').matches;
     const msg = phone
@@ -1052,14 +1056,16 @@
   if (touchy && 'DeviceMotionEvent' in window) motionState = typeof DeviceMotionEvent.requestPermission === 'function' ? 'need' : 'on';
   /* shaking works by default: iPhone only lets a page read motion after a tap, so the first tap on the
      fortune steps (or on the way there) asks for it silently — no extra "shake your phone" button */
-  let motionAsked = false;
+  /* iPhone: the page may only read motion after the visitor allows it, and only from a tap.
+     Every tap on the way into / during 擲筊・搖籤 asks again until it is allowed (iPhone shows its box only when it still needs an answer). */
+  let motionAsked = false;   // a request is in flight
   const askMotion = () => {
-    if (motionState !== 'need' || motionAsked || framed) return;
+    if (motionState === 'on' || motionAsked || framed) return;
+    if (typeof DeviceMotionEvent === 'undefined' || typeof DeviceMotionEvent.requestPermission !== 'function') return;
     if (!['done', 'toqian', 'fortune'].includes(view())) return;
     motionAsked = true;
     let p; try { p = DeviceMotionEvent.requestPermission(); } catch (_) { motionAsked = false; return; }
-    // 'granted' → shaking works; refused → fingers still work; an error (asked outside a tap) → ask again on the next tap
-    Promise.resolve(p).then(r => { motionState = r === 'granted' ? 'on' : 'none'; }).catch(() => { motionAsked = false; });
+    Promise.resolve(p).then(r => { motionState = r === 'granted' ? 'on' : 'need'; motionAsked = false; }).catch(() => { motionAsked = false; });
   };
   ['click', 'touchend'].forEach(ev => document.addEventListener(ev, askMotion, true));
   let lastShake = 0, tilt = { x: 0, y: 0 }, prevG = null;
