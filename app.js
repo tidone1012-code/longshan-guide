@@ -253,7 +253,7 @@
     <div class="view routesv">
       <div class="rc-head"><div><div class="eyebrow">${t('routeLabel')}</div><h2>${t('routesTitle')}</h2></div><span class="rc-count"><b id="rcNow">${String(rcIdx + 1).padStart(2, '0')}</b> / ${String(ids.length).padStart(2, '0')}</span></div>
       ${mas('show', t('masRoutes'), 'mas-say mas-compact')}
-      <div class="rc-wrap"><button type="button" class="rc-arrow prev" data-rcgo="-1" aria-label="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="rc-wrap"><button type="button" class="rc-arrow prev${rcIdx === 0 ? ' off' : ''}" data-rcgo="-1" aria-label="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="rc" id="rc">${ids.map(id => { const r = L.routes[id]; return `
         <article class="rcard" style="--rc:${r.color}" data-rid="${id}">
           ${stampHTML({ rc: r.color, title: tx(r.name), sub: S.lang === 'en' ? r.name.zh : r.en, seal: r.glyph, sealSub: '龍山寺', art: window.LSArt.temple(L.routeArt[id]), val: basePlan(r).length, unit: t('stopsUnit'), cap: tx(r.tag || r.desc) })}
@@ -264,7 +264,7 @@
             ${offersLine(r)}
           </div>
         </article>`; }).join('')}</div>
-      <button type="button" class="rc-arrow next" data-rcgo="1" aria-label="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <button type="button" class="rc-arrow next${rcIdx === ids.length - 1 ? ' off' : ''}" data-rcgo="1" aria-label="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
       <div class="rc-nav"><span class="rc-dots">${ids.map((_, k) => `<i class="${k === rcIdx ? 'on' : ''}"></i>`).join('')}</span></div>
     </div>`;
   };
@@ -764,6 +764,10 @@
       [...rc.children].forEach((c, k) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = k; } });
       rcIdx = best; const now = $('#rcNow'); if (now) now.textContent = String(best + 1).padStart(2, '0');
       document.querySelectorAll('.rc-dots i').forEach((d, k) => d.classList.toggle('on', k === best));
+      // no arrow pointing past the first / last route
+      const pv = $('.rc-arrow.prev'), nx = $('.rc-arrow.next');
+      if (pv) pv.classList.toggle('off', best === 0);
+      if (nx) nx.classList.toggle('off', best === rc.children.length - 1);
     };
     requestAnimationFrame(() => { const c = rc.children[rcIdx]; if (c) rc.scrollLeft = c.offsetLeft - (rc.clientWidth - c.offsetWidth) / 2; sync(); });
     rc.addEventListener('scroll', () => { clearTimeout(rc._t); rc._t = setTimeout(sync, 60); }, { passive: true });
@@ -1163,7 +1167,7 @@
     if (am && R()) { S.amuletOk = true; save(); }
     const b = e.target.closest('[data-rm],[data-rcgo],[data-route],[data-act],[data-inc],[data-dec],[data-pay],[data-go],[data-sf],[data-lang]');
     if (!b) return;
-    if (b.dataset.rcgo) { const rc = $('#rc'); if (rc) { const n = rc.children.length; rcIdx = Math.min(n - 1, Math.max(0, rcIdx + +b.dataset.rcgo)); rc.children[rcIdx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } return; }
+    if (b.dataset.rcgo) { const rc = $('#rc'); if (rc) { const n = rc.children.length; rcIdx = Math.min(n - 1, Math.max(0, rcIdx + +b.dataset.rcgo)); $('.rc-arrow.prev').classList.toggle('off', rcIdx === 0); $('.rc-arrow.next').classList.toggle('off', rcIdx === n - 1); rc.children[rcIdx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } return; }
     if (b.dataset.go) { location.hash = b.dataset.go; return; }
     if (b.dataset.lang) { S.lang = b.dataset.lang; save(); drawMenu(); render(false); return; }
     if (b.dataset.sf) { shopFilter = b.dataset.sf; render(false); return; }
