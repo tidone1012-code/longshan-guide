@@ -5,18 +5,18 @@
   const L = window.LS, R = L.routes;
 
   /* ---------- routes: 4 stamped stops + the shared 4-step ending ---------- */
-  R.money.stops = ['sanchuan', 'guanyin', 'tiangong', 'mazu']; R.money.focus = 'mazu'; R.money.qian = 'guandi';
+  R.money.stops = ['sanchuan', 'guanyin', 'tiangong', 'guansheng']; R.money.focus = 'guansheng'; R.money.qian = 'guandi';
   R.love.stops = ['sanchuan', 'guanyin', 'tiangong', 'yuelao']; R.love.focus = 'yuelao'; R.love.qian = 'guanyin';
   R.study.stops = ['sanchuan', 'guanyin', 'tiangong', 'wenchang']; R.study.focus = 'wenchang'; R.study.qian = 'guanyin';
   L.tail = ['qian', 'jieqian', 'amulet', 'guolu'];
 
-  R.money.desc = { zh: '求財運、事業與生意順利；第 4 站在天上聖母殿向福德正神求財，第 5 站到關聖帝君殿抽關帝籤', en: 'For money, career and business — stop 4 is the Earth God (Fude Zhengshen) in the Mazu Hall, stop 5 draws a Guan Gong fortune', ja: '金運・仕事・商売繁盛。第4か所は天上聖母殿の福徳正神、第5か所で関帝籤を引きます', ko: '재물·직장·사업운 — 4번째는 천상성모전의 복덕정신, 5번째는 관성제군전에서 관제첨', vi: 'Cầu tài lộc, sự nghiệp, buôn bán — trạm 4 cầu Phúc Đức Chính Thần trong điện Thiên Thượng Thánh Mẫu, trạm 5 rút xăm Quan Thánh', th: 'ขอโชคลาภ การงาน และการค้า — จุดที่ 4 ขอพรเทพฝูเต๋อในวิหารมาจู่ จุดที่ 5 เสี่ยงเซียมซีกวนอู' };
+  R.money.desc = { zh: '求財運、事業與生意順利；第 4 站到關聖帝君殿拜武財神關公，第 5 站就在殿旁抽關帝籤', en: 'For money, career and business — stop 4 is Guan Gong, the martial god of wealth, and stop 5 draws a Guan Gong fortune right beside his hall', ja: '金運・仕事・商売繁盛。第4か所は関聖帝君殿で武財神・関公に参拝、第5か所はそのそばで関帝籤を引きます', ko: '재물·직장·사업운 — 4번째는 관성제군전에서 무재신 관공께 참배, 5번째는 바로 옆에서 관제첨을 뽑아요', vi: 'Cầu tài lộc, sự nghiệp, buôn bán — trạm 4 lạy Quan Thánh Đế Quân (Võ Tài Thần) ở điện Quan Thánh, trạm 5 rút xăm Quan Thánh ngay bên cạnh', th: 'ขอโชคลาภ การงาน และการค้า — จุดที่ 4 ไหว้กวนอู เทพเจ้าแห่งโชคลาภฝ่ายบู๊ ที่วิหารกวนเซิ่งตี้จวิน จุดที่ 5 เสี่ยงเซียมซีกวนอูข้างวิหาร' };
   R.love.desc = { zh: '求良緣、感情順利；第 4 站到月老廳擲筊求紅線，最後與平安符一起到觀音爐過爐', en: 'For a good match — stop 4 is Yue Lao for a red thread; at the end it is passed over the Guanyin burner with your amulet', ja: '良縁・恋愛成就。第4か所の月老庁で赤い糸を授かり、最後にお守りと一緒に観音炉へ', ko: '좋은 인연 — 4번째 월로청에서 붉은 실을 받고, 마지막에 부적과 함께 관음로에 과로', vi: 'Cầu duyên — trạm 4 xin chỉ đỏ ở Nguyệt Lão, cuối đường hơ chỉ đỏ cùng bùa qua lư Quan Âm', th: 'ขอคู่ — จุดที่ 4 ขอด้ายแดงที่เยวี่ยเหลา ตอนท้ายนำไปผ่านกระถางกวนอิมพร้อมเครื่องราง' };
   R.study.desc = { zh: '考試、升學、學語言；第 2 站向文殊菩薩求智慧，第 4 站到後殿東側文昌帝君殿', en: 'Exams and study — ask Manjushri for wisdom at stop 2, then Wenchang in the Rear Hall at stop 4', ja: '試験・進学・語学。第2か所で文殊菩薩に知恵を、第4か所は後殿東側の文昌帝君殿', ko: '시험·진학·어학 — 2번째에서 문수보살께 지혜를, 4번째는 후전 동쪽 문창제군전', vi: 'Thi cử, học hành — trạm 2 cầu trí tuệ ở Văn Thù Bồ Tát, trạm 4 là điện Văn Xương Đế Quân', th: 'การสอบและการเรียน — จุดที่ 2 ขอปัญญาจากพระมัญชุศรี จุดที่ 4 วิหารเหวินชาง' };
   R.all.desc = { zh: '依官網順序全巡各殿，平安、健康、事業、姻緣、學業一次祈求', en: 'Every hall in the official order — peace, health, career, love and study in one visit', ja: '公式の順番で全殿を巡り、平安・健康・仕事・良縁・学業をまとめて祈願', ko: '공식 순서대로 모든 전을 — 평안·건강·일·인연·학업을 한 번에', vi: 'Lễ đủ các điện theo thứ tự của chùa — cầu bình an, sức khỏe, sự nghiệp, tình duyên, học hành một lần', th: 'ไหว้ครบทุกวิหารตามลำดับของวัด — ขอพรทุกด้านในครั้งเดียว' };
 
   L.routeNotes.money = {
-    mazu: { zh: '天上聖母殿內也供奉福德正神（土地公）。這是金錢路線的重點：向福德正神說明姓名、住址與求財的心願。', en: 'The Mazu Hall also enshrines the Earth God (Fude Zhengshen) — the heart of the wealth route. Tell him your name, address and your wish for prosperity.', ja: '天上聖母殿には福徳正神（土地公）も祀られています。金運ルートの要です。名前・住所と金運の願いを伝えましょう。', ko: '천상성모전에는 복덕정신(토지공)도 모셔져 있어요. 재물 코스의 핵심이니 이름·주소와 재물 소원을 아뢰세요.', vi: 'Điện Thiên Thượng Thánh Mẫu còn thờ Phúc Đức Chính Thần (Thổ Địa) — trọng tâm của lộ trình tài lộc. Hãy thưa tên, địa chỉ và mong ước tài lộc.', th: 'วิหารมาจู่ยังประดิษฐานเทพฝูเต๋อ (เจ้าที่) ซึ่งเป็นหัวใจของเส้นทางการเงิน บอกชื่อ ที่อยู่ และคำขอเรื่องโชคลาภ' }
+    guansheng: { zh: '關聖帝君被奉為武財神，是金錢路線的重點：向關公說明姓名、住址與求財的心願。參拜後，就在殿旁的關聖帝君籤詩座求籤。', en: 'Guan Gong is honoured as the martial god of wealth — the heart of the wealth route. Tell him your name, address and your wish for prosperity, then draw your fortune at his stick stand beside the hall.', ja: '関聖帝君は武財神として祀られ、金運ルートの要です。名前・住所と願いを伝え、参拝後はそばの関帝籤詩座でおみくじを。', ko: '관성제군은 무재신으로 모셔져요. 재물 루트의 핵심이에요. 이름·주소와 재물 소원을 아뢴 뒤, 옆의 관제첨 자리에서 제비를 뽑아요.', vi: 'Quan Thánh Đế Quân được thờ là Võ Tài Thần — trọng tâm của con đường tài lộc. Hãy thưa tên, địa chỉ và điều cầu về tài lộc; lạy xong thì rút xăm ngay ở chỗ xăm Quan Thánh bên cạnh điện.', th: 'กวนอูได้รับการบูชาเป็นเทพเจ้าแห่งโชคลาภฝ่ายบู๊ เป็นหัวใจของเส้นทางโชคลาภ บอกชื่อ ที่อยู่ และคำขอ แล้วเสี่ยงเซียมซีที่แท่นข้างวิหาร' },
   };
   L.routeNotes.love = {
     yuelao: { zh: '向月老說明姓名、生日、住址與心願；連續三個聖筊就能取紅線。紅線先收好；若請了平安符，最後會和平安符一起到觀音爐過爐。', en: 'Tell Yue Lao your name, birthday, address and wish. Three holy blocks in a row and you may take a red thread — keep it safe; if you get an amulet, you pass them over the Guanyin burner together at the end.', ja: '月老に名前・誕生日・住所・願いを伝え、聖筊が三回続けば赤い糸を授かれます。糸は大切にしまい、お守りを受けたら最後に一緒に観音炉へ。', ko: '월하노인께 이름·생일·주소·소원을 아뢰고 성교가 세 번 연속 나오면 붉은 실을 받아요. 잘 보관했다가 부적을 받으면 마지막에 함께 관음로에 과로해요.', vi: 'Thưa với Nguyệt Lão tên, ngày sinh, địa chỉ và mong ước; ba keo thánh liên tiếp là được lấy chỉ đỏ. Cất chỉ đỏ kỹ — nếu thỉnh bùa bình an, cuối đường sẽ hơ cả hai qua lư Quan Âm.', th: 'บอกเยวี่ยเหลาชื่อ วันเกิด ที่อยู่ และคำขอ ได้เซิ่งเจียวสามครั้งติดกันจึงรับด้ายแดง เก็บไว้ก่อน ถ้ารับเครื่องราง ตอนท้ายจะนำไปผ่านกระถางกวนอิมพร้อมกัน' }
@@ -160,12 +160,12 @@
       },
       manju: { study: T6('★ 學業路線：向文殊菩薩求智慧', '★ Study route: ask Manjushri for wisdom', '★ 学業ルート：文殊菩薩に知恵を', '★ 학업 코스: 문수보살께 지혜를', '★ Lộ trình học hành: cầu trí tuệ', '★ เส้นทางการเรียน: ขอปัญญา') },
       main: {
-        money: T6('★ 你的第 4 站：天上聖母殿・福德正神', '★ Your stop 4: Earth God in the Mazu Hall', '★ 第4か所：天上聖母殿・福徳正神', '★ 4번째: 천상성모전 복덕정신', '★ Trạm 4: Phúc Đức Chính Thần', '★ จุดที่ 4: เทพฝูเต๋อ วิหารมาจู่'),
+        money: T6('★ 你的第 4 站：關聖帝君殿（武財神）', '★ Your stop 4: Guan Gong, god of wealth', '★ 第4か所：関聖帝君殿（武財神）', '★ 4번째: 관성제군전(무재신)', '★ Trạm 4: Quan Thánh Đế Quân (Võ Tài Thần)', '★ จุดที่ 4: วิหารกวนอู (เทพแห่งโชคลาภ)'),
         love: T6('★ 你的第 4 站：月老廳', '★ Your stop 4: Yue Lao', '★ 第4か所：月老庁', '★ 4번째: 월로청', '★ Trạm 4: Nguyệt Lão', '★ จุดที่ 4: เยวี่ยเหลา'),
         study: T6('★ 你的第 4 站：文昌帝君殿', '★ Your stop 4: Wenchang Hall', '★ 第4か所：文昌帝君殿', '★ 4번째: 문창제군전', '★ Trạm 4: Văn Xương Đế Quân', '★ จุดที่ 4: วิหารเหวินชาง')
       },
       special: {
-        money: T6('第 5 站到關聖帝君殿抽關帝籤', 'Stop 5: draw a Guan Gong fortune', '第5か所で関帝籤を', '5번째: 관제첨 뽑기', 'Trạm 5: rút xăm Quan Thánh', 'จุดที่ 5: เซียมซีกวนอู'),
+        money: T6('第 5 站就在關聖帝君殿旁抽關帝籤', 'Stop 5: a Guan Gong fortune, right by his hall', '第5か所はそのそばで関帝籤', '5번째: 바로 옆에서 관제첨', 'Trạm 5: rút xăm Quan Thánh ngay cạnh điện', 'จุดที่ 5: เซียมซีกวนอูข้างวิหาร'),
         love: T6('繞完一圈再到月老廳擲筊求紅線', 'Then ask Yue Lao for a red thread', 'その後、月老庁で赤い糸を', '그다음 월로청에서 붉은 실을', 'Rồi đến Nguyệt Lão xin chỉ đỏ', 'แล้วไปขอด้ายแดงที่เยวี่ยเหลา'),
         study: T6('第 5 站到三川殿抽觀音籤', 'Stop 5: draw a Guanyin fortune', '第5か所で観音籤を', '5번째: 관음첨 뽑기', 'Trạm 5: rút xăm Quan Âm', 'จุดที่ 5: เซียมซีกวนอิม')
       },
