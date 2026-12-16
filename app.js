@@ -35,18 +35,18 @@
 
   /* ---------- keepsake card that grows with every stamp (art: v/card/*.jpg) ----------
      1 = the card you take (logo only) → 川 silhouette → 觀 ink temple → 天 觀音・龍・艋舺 → the route's deity.
-     整體: after 天, 文昌 → 關聖帝君 → 月老 are added one by one. */
-  const LC_AT = { c2: [0.501, 0.563], c3: [0.502, 0.563], c4: [0.506, 0.507], money5: [0.394, 0.345], love5: [0.234, 0.227], study5: [0.658, 0.338], all5: [0.577, 0.364], all6: [0.297, 0.159], all7: [0.196, 0.29] };   // centre of each new layer
+     整體 (its own art set): after 天, 媽祖 → 文昌 → 關聖帝君 → 月老 are added at their halls. */
+  const LC_AT = { c2: [0.501, 0.563], c3: [0.502, 0.563], c4: [0.506, 0.507], money5: [0.394, 0.345], love5: [0.234, 0.227], study5: [0.658, 0.338], all5: [0.498, 0.247], all6: [0.716, 0.167], all7: [0.297, 0.159], all4: [0.525, 0.514], all8: [0.196, 0.29] };   // centre of each new layer
   const lcSrc = k => `v/card/${k}.jpg`;
   const lcKey = (rid = S.route, list = S.stamps) => {
     const r = rid && L.routes[rid]; if (!r) return 'c1';
     const base = ['sanchuan', 'guanyin', 'tiangong'].filter(k => list.includes(k)).length;
     if (base < 3) return 'c' + (base + 1);
-    if (rid === 'all') { const n = ['wenchang', 'guansheng', 'yuelao'].filter(k => list.includes(k)).length; return n ? 'all' + (4 + n) : 'c4'; }   // 文昌 → 關公 → 月老, as the art adds them
+    if (rid === 'all') { const n = ['mazu', 'wenchang', 'guansheng', 'yuelao'].filter(k => list.includes(k)).length; return 'all' + (4 + n); }   // own set (Tổng_mới): 媽祖 → 文昌 → 關公 → 月老, each at its own hall
     return list.includes(r.stops[3]) ? rid + '5' : 'c4';
   };
-  const lcLast = (rid = S.route) => (rid === 'all' ? 'all7' : rid ? rid + '5' : 'c1');
-  const lcKeys = (rid = S.route) => (rid === 'all' ? ['c1', 'c2', 'c3', 'c4', 'all5', 'all6', 'all7'] : ['c1', 'c2', 'c3', 'c4', lcLast(rid)]);
+  const lcLast = (rid = S.route) => (rid === 'all' ? 'all8' : rid ? rid + '5' : 'c1');
+  const lcKeys = (rid = S.route) => (rid === 'all' ? ['c1', 'c2', 'c3', 'all4', 'all5', 'all6', 'all7', 'all8'] : ['c1', 'c2', 'c3', 'c4', lcLast(rid)]);
   const lcLine = () => { const r = R(), d = (S.date || new Date().toISOString().slice(0, 10)).replace(/-/g, '.'); return [t('keepTitle'), r ? `${d} · ${tx(r.name)}` : d]; };
   const lcCard = (k, id = 'lcard') => { const [l1, l2] = lcLine(); return `<div class="lc" id="${id}" role="button" tabindex="0" data-act="lcflip" aria-label="${t('lcFlip')}"><div class="lc-in"><div class="lc-face lc-front"><div class="lc-art"><img src="${lcSrc(k)}" alt="${t('keepTitle')}" width="1080" height="1522" decoding="async" data-k="${k}"></div><div class="lc-on"><b>${l1}</b><small>${l2}</small></div></div><div class="lc-face lc-back"><img src="v/card/back.jpg" alt="" width="1080" height="1522" decoding="async"></div></div></div>`; };
   const hasProgress = () => !!(S.stamps.length || (S.f && S.f.step > 0) || S.order || S.guolu);
